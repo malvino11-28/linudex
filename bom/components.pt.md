@@ -25,6 +25,7 @@ Esta lista de materiais (BOM) registra os componentes adquiridos para a integra�
 | Extensor USB-C macho → fêmea                  | Extensão da conexão USB-C do smartphone                                    | **Opcional**  | Adquirido e testado com o hub                                          |  R$ 44,98 |
 | Extensão de áudio P2 3,5 mm — 50 cm           | Saída de áudio acessível na traseira do gabinete                           | **Opcional**  | Adquirida, instalada e testada                                         |  R$ 22,71 |
 | Cabo HDMI — 2 m                               | Conexão do hub a uma tela externa                                          | Montagem v0.4 | Adquirido e testado                                                    |  R$ 32,90 |
+| microSD SanDisk Ultra — 128 GB, até 120 MB/s anunciados | Armazenamento secundário no slot do celular | **Opcional** | Adquirido, instalado e validado na v0.7.0 | R$ 16,49 |
 
 A classificação **opcional** indica que o item não é necessário ao funcionamento básico do Linudex; ainda assim, ele integra a montagem física documentada.
 
@@ -53,14 +54,13 @@ alterações de preço, disponibilidade ou especificações.
 | Componente                                    | Finalidade                  | Situação                       |
 | --------------------------------------------- | --------------------------- | ------------------------------ |
 | Monitor dedicado Full HD (1920×1080) com HDMI | Tela própria para o Linudex | Não adquirido                  |
-| Cartão SD e/ou microSD                        | Expansão de armazenamento   | Opcional; compra não realizada |
 
 ## Custos
 
 | Indicador                                             |             Valor |
 | ----------------------------------------------------- | ----------------: |
-| Componentes adquiridos — total incremental            |     **R$ 579,05** |
-| Parcela correspondente aos itens opcionais adquiridos |         R$ 337,31 |
+| Componentes adquiridos — total incremental            |     **R$ 595,54** |
+| Parcela correspondente aos itens opcionais adquiridos |         R$ 353,80 |
 | Parcela correspondente aos demais itens adquiridos    |         R$ 241,74 |
 | Smartphone já possuído                                | Não contabilizado |
 | Monitor dedicado ainda não comprado                   | Não contabilizado |
@@ -75,3 +75,11 @@ Para comparar montagens, a documentação distingue:
 2. **Valor total de reposição** — eventual estimativa futura incluindo smartphone e demais itens já possuídos.
 
 O gabinete, a extensão elétrica e os dois extensores de conexão/áudio fazem parte desta montagem, mas podem ser omitidos ou substituídos em outras implementações. Da mesma forma, qualquer monitor ou TV compatível com HDMI e periféricos de entrada equivalentes podem ser utilizados.
+
+## Expansão de armazenamento — v0.7.0
+
+| Componente | Capacidade | Estado | Custo |
+| --- | --- | --- | --- |
+| microSD SanDisk Ultra (slot do celular) | 128 GB nominais; até 120 MB/s anunciados | Instalado e validado | R$ 16,49 |
+
+O cartão está incluído no total incremental atual como expansão opcional de armazenamento. O link de compra e o código exato do modelo não foram informados; a velocidade anunciada não foi medida.

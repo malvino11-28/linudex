@@ -421,3 +421,43 @@ A seção **Atalhos** do Winlator já contém o Lovers funcional, evitando abrir
 **Teste excluído:** o `peiikai/LASRecomp` oficial Beta 6.1 para Link's Awakening encerrou no Android 12 durante `LASRecompActivity.unpackBuilder`, com `java.lang.NoSuchMethodError: InputStream.readAllBytes()`. Um driver personalizado soulexit PanVK funcionava em uma build de teste anterior, mas não foi a causa dessa exceção Java de inicialização. Não foi validado um APK substituto compatível para a seleção final de quatro jogos.
 
 **Créditos de terceiros:** jogos e camadas de compatibilidade não são desenvolvidos pelo Linudex: Stardew Valley / ConcernedApe, Cinderbox, Untitled Goose Game / House House e o port Android de Dalmac, Lovers in a Dangerous Spacetime / Asteroid Base, [Winlator](https://github.com/brunodev85/winlator), The Legend of Zelda: Breath of the Wild / Nintendo e BOTWRecompAndroid. LASRecomp e seus colaboradores recebem crédito pelo teste separado de compatibilidade malsucedido. O repositório não distribui binários dos jogos, dados proprietários nem arte de terceiros.
+
+## 19. Storage Integration — v0.7.0
+
+### Host e microSD
+
+O Galaxy S10+ com Android 12 e a permissão de acesso a todos os arquivos já concedida ao Termux expôs um microSD de 128 GB em `/storage/F0E9-334E`. Em 28/11/2026, `df -h` mostrou 117 GiB disponíveis no cartão (2,5 MiB usados) e 31 GiB livres no volume interno de 110 GiB. A listagem de `/storage` falhou, mas a listagem direta do volume e a criação/exclusão de arquivo de teste funcionaram. O diretório privado do Termux no cartão não existia e não foi necessário. Essas permissões são específicas da configuração testada.
+
+No Termux, teste primeiro o caminho real com `ls -la /storage/F0E9-334E/` e depois o bind em sessão separada:
+
+```bash
+proot-distro login linudex --user linudex --bind /storage/F0E9-334E:/mnt/linudex-sd
+```
+
+No Debian, verifique `ls -la /mnt/linudex-sd/` e crie/exclua um arquivo temporário com `teste=$(mktemp /mnt/linudex-sd/.linudex-test.XXXXXX) && rm -- "$teste"`. Saia da sessão de teste. O script testado utilizou bind condicional com caminho fixo; a variante do repositório usa `LINUDEX_SDCARD_PATH` (não testada separadamente no aparelho). Defina o caminho real no ambiente de inicialização, inclusive nos lançadores automáticos, se utilizados:
+
+```bash
+LINUDEX_SDCARD_PATH=/storage/F0E9-334E bash ~/start-linudex.sh
+```
+
+Na sessão principal do Debian crie uma vez `ln -sT /mnt/linudex-sd ~/SDStorage`. O link existente `~/AndroidStorage -> /storage/emulated/0` foi preservado. Não altere permissões para tornar gravável o ponto de montagem sem bind; confira acesso e capacidade com `ls -la ~/SDStorage/` e `df -h ~/SDStorage`. Mantenha o cartão conectado durante operações de arquivos.
+
+### Diretórios pessoais
+
+Mantenha `~/.config/user-dirs.dirs` intacto. Os diretórios originais foram copiados, comparados byte a byte e preservados em backup antes da substituição por links simbólicos:
+
+| Pasta pessoal Debian | AndroidStorage |
+| --- | --- |
+| Downloads | Download |
+| Documents | Documents |
+| Pictures | Pictures |
+| Music | Music |
+| Videos | Movies |
+
+Desktop, Templates, Public, Games, dados privados de aplicativos e prefixos Wine não foram migrados. Feche aplicativos que utilizem as pastas. Para cada par, confira a existência dos diretórios, se a origem contém somente arquivos comuns e diretórios, e se o destino permite escrita. Utilize `cp -rn "$origem/." "$destino/"` e compare cada arquivo de origem com o correspondente no destino usando `cmp`; interrompa se houver conflitos ou erros. Preserve e verifique também diretórios vazios. Só após verificar todas as cópias, mova os diretórios originais para um backup único em `~/.linudex/storage-backup-v0.7.0.XXXXXX` (criado com mktemp -d) e utilize `ln -sT "$destino" "$origem"` para cada link. Se a criação falhar, restaure o diretório original imediatamente. Preserve os backups até confirmar a migração. Para reversão, preserve primeiro os arquivos novos compartilhados, remova somente os links simbólicos verificados (nunca exclua recursivamente o destino) e mova os diretórios originais de volta. Não remova arquivos Android durante a reversão.
+
+### Thunar e validações
+
+Thunar 4.20.2, Tumbler 4.20.0 e GVFS 1.57.2 já estavam instalados; ImageMagick foi instalado. O thumbnailer e seu registro são descritos em [Scripts](../scripts/README.pt.md) e [Configurações](../configs/README.pt.md). Os PNGs locais são fornecidos pelo usuário, não distribuídos. Adicione os dois links de armazenamento como atalhos laterais; os ícones personalizados permaneceram visíveis no ambiente testado.
+
+Validações reportadas como aprovadas em 28/11: reinicialização completa do celular, inicialização normal do desktop, persistência de atalhos e ícones, leitura/escrita/exclusão nos dois armazenamentos e cinco pastas pessoais, visibilidade bidirecional de arquivo de teste em Downloads, downloads via Chromium e Samsung Internet, salvamento no LibreOffice, capturas XFCE, cópia/exclusão no microSD e lançadores de jogos. Uma cópia temporária do script de inicialização com caminho de cartão inexistente simulou sua ausência: XFCE e pastas internas continuaram disponíveis, sem gravar no ponto vazio. Remoção física durante sessão e compatibilidade universal não foram testadas. O armazenamento compartilhado não preserva toda a semântica Linux; mantenha scripts executáveis, binários, links e estado privado de aplicativos no Debian.

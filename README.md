@@ -71,6 +71,10 @@ The Whisker Menu's **Games** category exposes all four entries; icons were selec
 
 No general Android GPU, thermal or power-limit tweak was introduced: Game Booster could not be accessed for a controlled comparison. **Link's Awakening / LASRecomp** is excluded because the tested Beta 6.1 APK crashes on Android 12 with a Java API compatibility error. See [Software Setup](docs/software.md), [Benchmarks](docs/benchmarks.md), [Scripts](scripts/README.md) and [Configurations](configs/README.md) for methods, launchers, results and limitations.
 
+## v0.7.0 — Storage Integration
+
+Version **v0.7.0** integrates a 128 GB microSD card and Android shared internal storage into Debian/XFCE on the Galaxy S10+. An optional PRoot bind makes the card available through `~/SDStorage`, while `~/AndroidStorage` retains access to internal shared files. Downloads, Documents, Pictures, Music and Videos now point to the corresponding Android directories, without ongoing duplication or synchronization. The two storage shortcuts received custom Tumbler thumbnails in Thunar, including its sidebar. Read/write/delete, reboot persistence, application compatibility and simulated startup without the card were validated on the tested device. No root or Debian relocation was required. See [Software Setup](docs/software.md), [Architecture](docs/architecture.md) and [Troubleshooting](docs/troubleshooting/troubleshooting-v0.7.0.md).
+
 ## Architecture
 
 ```text

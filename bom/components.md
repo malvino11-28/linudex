@@ -25,6 +25,7 @@ This bill of materials (BOM) records the components purchased for the physical i
 | USB-C male-to-female extension cable     | Extends the smartphone USB-C connection                                      | **Optional**   | Purchased and tested with the hub                                |  R$ 44.98 |
 | 3.5 mm audio extension — 50 cm           | Accessible rear audio jack                                                   | **Optional**   | Purchased, installed and tested                                  |  R$ 22.71 |
 | HDMI cable — 2 m                         | Video connection from the hub to an external display                         | v0.4 build     | Purchased and tested                                             |  R$ 32.90 |
+| SanDisk Ultra microSD — 128 GB, up to 120 MB/s advertised | Secondary storage in phone slot | **Optional** | Purchased, installed and validated in v0.7.0 | R$ 16.49 |
 
 **Optional** means the component is not required for the basic operation of Linudex, although it is part of this documented physical build. Exact product models and purchase links will be added after the product listings are reviewed.
 
@@ -51,14 +52,13 @@ The prices listed below reflect the amounts actually paid for the components dur
 | Component                                  | Purpose                   | Status                  |
 | ------------------------------------------ | ------------------------- | ----------------------- |
 | Dedicated Full HD (1920×1080) HDMI monitor | Dedicated Linudex display | Not purchased           |
-| SD and/or microSD card                     | Storage expansion         | Optional; not purchased |
 
 ## Costs
 
 | Metric                                            |        Amount |
 | ------------------------------------------------- | ------------: |
-| Purchased components — total incremental spending | **R$ 579.05** |
-| Portion corresponding to purchased optional items |     R$ 337.31 |
+| Purchased components — total incremental spending | **R$ 595.54** |
+| Portion corresponding to purchased optional items |     R$ 353.80 |
 | Portion corresponding to other purchased items    |     R$ 241.74 |
 | Already-owned smartphone                          |  Not included |
 | Dedicated monitor not yet purchased               |  Not included |
@@ -73,3 +73,11 @@ For build comparisons, the documentation distinguishes:
 2. **Full replacement value** — a possible future estimate including the phone and other already-owned equipment.
 
 The enclosure, power strip, USB-C extension and audio extension are part of this build, but can be omitted or replaced in other implementations. Likewise, any compatible HDMI monitor or TV and equivalent input peripherals can be used.
+
+## Storage expansion — v0.7.0
+
+| Component | Capacity | Status | Cost |
+| --- | --- | --- | --- |
+| SanDisk Ultra microSD (phone slot) | 128 GB nominal; up to 120 MB/s advertised | Installed and validated | R$ 16.49 |
+
+The card is included in the current incremental spending total as an optional storage expansion. The purchase link and exact part number were not provided; advertised speed was not benchmarked.
