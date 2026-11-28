@@ -485,3 +485,9 @@ Find the `android.intent.action.MAIN` entry with `android.intent.category.LAUNCH
 The corresponding generic `.desktop` example is in [Configurations](../configs/README.md).
 
 The locally installed XFCE desktop files are `~/.local/share/applications/untitled-goose-game.desktop`, `zelda-botw.desktop`, and `lovers.desktop`. Their `Exec` commands target the local helpers, while icons are selected separately through the XFCE launcher editor; see [Configurations](../configs/README.md). No new launchers were added to Linudex automatic boot.
+
+## Shared storage and folder thumbnails — v0.7.0
+
+On the Termux host, identify the accessible microSD volume (for example, the tested device used `/storage/F0E9-334E`). Set `LINUDEX_SDCARD_PATH` to its actual path before launching `start-linudex.sh`, including in the environment of any automatic boot launcher if used. Without a configured, accessible path, startup continues without the optional bind. The target is `/mnt/linudex-sd`; in Debian, create `ln -sT /mnt/linudex-sd ~/SDStorage` once. Do not make the underlying unbound mount directory writable. The tested device used a fixed path; the configurable environment-variable variant is a repository adaptation, not a separate device-tested build.
+
+The optional Debian helper `debian/linudex-folder-thumbnailer` belongs at `~/.local/bin/linudex-folder-thumbnailer` with executable permissions. Install ImageMagick, supply locally licensed PNGs named `android-storage.png` and `sd-storage.png` in `~/.local/share/linudex/icons/`, and register the thumbnailer as described in [Configurations](../configs/README.md). The helper selects the image only for the two storage paths; it does not change the folder contents. No third-party icons are bundled. See [Software Setup](../docs/software.md) for migration, validation and rollback.
