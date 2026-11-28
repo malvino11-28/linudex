@@ -128,6 +128,15 @@ Substitua `Name` e `Exec` pelo nome do jogo e pelo **caminho absoluto** do scrip
 
 Não sobrescrever dados globais do menu XFCE, itens antigos do Docklike ou o lançador Samsung Internet da v0.5.2. São configurações locais ao usuário, separadas da inicialização do Android/Termux e do Debian.
 
+## Integração de armazenamento e Thunar — v0.7.0
+
+Instale `debian/thumbnailers/linudex-folder.thumbnailer` em `~/.local/share/thumbnailers/` do usuário Debian. O caminho Exec pressupõe `/home/linudex`; adapte-o para outro usuário. Instale o helper executável de `scripts/debian/linudex-folder-thumbnailer` em `~/.local/bin/` e instale ImageMagick. Forneça seus próprios PNGs licenciados em `~/.local/share/linudex/icons/`: `android-storage.png` e `sd-storage.png`. Os PNGs de terceiros não estão incluídos.
+
+No Thunar, configure miniaturas como Sempre, encerre operações de arquivos, execute `thunar -q` e `pkill -x tumblerd` (o último pode retornar código diferente de zero se não estiver ativo) e reabra o Thunar. Adicione `~/AndroidStorage` e `~/SDStorage` à barra lateral de atalhos. As imagens personalizadas persistiram na visualização principal e na barra lateral no ambiente testado Thunar 4.20.2/Tumbler 4.20.0; trata-se de miniaturas, não de substituição nativa dos ícones.
+
+A configuração XDG existente foi preservada: Downloads, Documents, Pictures, Music e Videos permanecem na pasta pessoal como links simbólicos para Download, Documents, Pictures, Music e Movies do Android, respectivamente. Desktop, Templates e Public permanecem privados no Debian. Não substitua pastas existentes por links antes de copiar e verificar seu conteúdo; veja [Software](../docs/software.pt.md). Não há exportação integral das preferências locais do Thunar nem dos ícones privados.
+
+
 ## Importante
 
 Todas essas configurações são opcionais.
