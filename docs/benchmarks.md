@@ -202,3 +202,22 @@ An Android memory snapshot with Chromium open showed **3.4 GiB available RAM** a
 | Android thermal status | 0 | 0 |
 
 These are two CPU snapshots, **not ten-minute averages**; thermal status 0 does not rule out every form of frequency management. The device used an enabled 85% battery charge limit. No new kernel, GPU-frequency or thermal-threshold modification was required.
+
+## v0.6.1 — Android game playability checks
+
+**Test platform:** Samsung Galaxy S10+ SM-G975F, Exynos 9820 / Mali-G76 MP12, Android 12 / Samsung DeX, active external cooling. These results are observations from specific gameplay sessions, not controlled cross-device comparisons; reported temperatures come from device readings during tests, not a calibrated ambient-normalized benchmark.
+
+| Game and execution path | Settings / context | Observed gameplay | Assessment |
+| --- | --- | --- | --- |
+| **Stardew Valley** — PC edition through Cinderbox | 1920×1080, VSync enabled, gamepad and local co-op tested | 60 FPS stable; up to **31.3 °C** over ~10 min | **Playable** |
+| **Untitled Goose Game** — Dalmac Android port | Highest in-game graphics setting, local co-op | 60 FPS stable in observed play; up to **33.5 °C** | **Playable** |
+| **Lovers in a Dangerous Spacetime** — Winlator 11.2 | 1280×720; Vortek + WineD3D/ VirGL; Box64 Performance; VSync off; 30 FPS cap | ~26–30 FPS in gameplay with effects; controller/co-op functional; no noticeable freezes | **Playable** at 30 FPS target |
+| **The Legend of Zelda: Breath of the Wild** — BOTWRecompAndroid v0.5.3-beta | Internal resolution reduced; recompilation-related Vulkan workload | Open world ~8–13 FPS (around 11 typical), shrines ~16 FPS; earlier build world ~5–10 FPS | **Experimental; not comfortably playable** |
+
+Lovers alternatives were worse on this device: WineD3D + Gladio rendered at around 9 FPS with corrupted text; DXVK + VirGL reached about 30–35 FPS but showed severe graphical corruption, so neither was retained. The successful configuration was repeatably started, but performance may vary by scene.
+
+BOTW improved modestly from its earlier Android build but remained constrained by the graphics implementation. Logs showed the stock Vulkan 1.1.177 Mali driver, CPU-side texture decompression, shader work during play and copies in the shader-memory path. Changing the recompilation-related thread scheduling option made no meaningful difference (roughly 10 versus 11 FPS). Disabling the shared-file memory option also did not improve FPS. Neither the temperatures nor memory snapshots demonstrated that overheating or low RAM was the primary bottleneck. The tested title remains listed in XFCE as **experimental**, not as a successfully optimized game.
+
+**Excluded — Link's Awakening / official LASRecomp:** an earlier Beta 4 test had shown ~21–24 FPS outdoors and 30–33 indoors at 25% internal resolution with soulexit PanVK. The subsequent official Beta 6.1 failed to start on Android 12 because `InputStream.readAllBytes()` is unavailable there (`NoSuchMethodError` in `LASRecompActivity.unpackBuilder`). It is **not** one of the four final integrated games. Do not treat the earlier Beta 4 observation as validation of Beta 6.1.
+
+**System-level conclusions:** Android Game Booster was not accessible for testing; no controlled FPS uplift from a global host optimization was observed. The v0.6.0 Debian VirGL benchmark is a separate rendering path and must **not** be extrapolated to these Android applications. Game trademarks, binaries and assets remain the property of their respective owners.
