@@ -107,6 +107,25 @@ As quatro entradas de jogos aparecem localmente em **Whisker → Jogos** e podem
 
 As entradas desktop usam `Type=Application`, `Terminal=false`, `StartupNotify=false`, `Categories=Game;` e campo `Exec` apontando para o auxiliar, com o caminho de usuário `/home/linudex` testado. Os ícones foram configurados **manualmente** no editor de lançadores do XFCE por meio de imagens locais. Os ícones e os arquivos desktop finais **ainda não foram exportados** para o repositório. Não substituir por arte baixada aleatoriamente nem afirmar que esses ícones estão incluídos. O lançador do Lovers abre a seção Atalhos do Winlator e **não** inicia automaticamente o jogo Windows; o BOTW está classificado como experimental nos benchmarks.
 
+### Exemplo reutilizável de arquivo `.desktop`
+
+Após testar o script Debian correspondente em [Scripts](../scripts/README.pt.md), crie `~/.local/share/applications/meu-jogo.desktop` com este **modelo** (não é um lançador já exportado do Linudex):
+
+```ini
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Meu Jogo
+Comment=Abrir um jogo Android pelo Linudex
+Exec=/home/linudex/.local/bin/linudex-meu-jogo
+Icon=applications-games
+Terminal=false
+StartupNotify=false
+Categories=Game;
+```
+
+Substitua `Name` e `Exec` pelo nome do jogo e pelo **caminho absoluto** do script executável instalado; adapte `/home/linudex` se o nome de usuário Debian for diferente. `Icon=applications-games` é um ícone provisório do tema: selecione uma imagem local pelo editor de lançadores do XFCE para personalizá-lo. Salve o arquivo em `~/.local/share/applications/`, teste-o em **Whisker → Jogos** e, opcionalmente, fixe-o no Docklike. O exemplo não instala o jogo nem contorna restrições de Activities não exportadas no Android.
+
 Não sobrescrever dados globais do menu XFCE, itens antigos do Docklike ou o lançador Samsung Internet da v0.5.2. São configurações locais ao usuário, separadas da inicialização do Android/Termux e do Debian.
 
 ## Importante

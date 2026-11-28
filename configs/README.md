@@ -107,6 +107,25 @@ The four game entries are locally visible in **Whisker → Games** and may be pi
 
 The desktop entries use `Type=Application`, `Terminal=false`, `StartupNotify=false`, `Categories=Game;` and an `Exec` pointing to the helper, using the tested `/home/linudex` home path. Icons were set **manually** through XFCE launcher editing with local image files; the icon files and final local desktop entries have **not** been exported to this repository. Do not substitute arbitrary downloaded artwork or claim those icons are included. The Lovers entry opens Winlator's Shortcuts view and **does not** automatically start the Windows game; BOTW is marked experimental in performance documentation.
 
+### Reusable `.desktop` example
+
+After testing the matching Debian script from [Scripts](../scripts/README.md), create `~/.local/share/applications/my-game.desktop` with the following **template** (not an exported Linudex launcher):
+
+```ini
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=My Game
+Comment=Launch an Android game through Linudex
+Exec=/home/linudex/.local/bin/linudex-my-game
+Icon=applications-games
+Terminal=false
+StartupNotify=false
+Categories=Game;
+```
+
+Replace `Name` and `Exec` with the game's name and the **absolute path** to the installed executable script; adapt `/home/linudex` if the Debian username differs. `Icon=applications-games` is a theme-provided placeholder: select a local image with the XFCE launcher editor to customize it. Save the entry under `~/.local/share/applications/`, then test it in **Whisker → Games**; pinning to Docklike is optional. This sample does not install a game or bypass Android activity export restrictions.
+
 Do not overwrite global XFCE menu data, old Docklike pins or the v0.5.2 Samsung Internet launcher. These are user-level integration settings, separate from Android/Termux and the Debian boot process.
 
 ## Important
