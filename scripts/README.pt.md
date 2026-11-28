@@ -415,3 +415,24 @@ linudex-gpu glxgears -info
 ```
 
 O `linudex-gpu` exige o servidor VirGL já ativo e o socket compartilhado `/tmp/.virgl_test`. Ele **não** inicia ou encerra o servidor automaticamente, não modifica o renderizador do XFCE nem configura o Mesa globalmente. Testes de desempenho em aplicativos reais foram adiados. O fluxo experimental `start-wine-gpu.sh` da v0.3.0 não foi substituído nem validado por esses scripts. Consulte [Benchmarks](../docs/benchmarks.pt.md).
+
+## Auxiliares de lançamento dos jogos Android — v0.6.1
+
+Os scripts abaixo foram **criados e testados localmente no Debian** em `~/.local/bin/`. Ainda não fazem parte do diretório `scripts/debian/` versionado. Não presumir que um clone novo os instale automaticamente. Utilizam o gerenciador de atividades Android do TermuxAm; diferentemente de `linudex-gpu` da v0.6.0, não alteram Mesa nem VirGL.
+
+| Script local | Ação Android validada | Comportamento |
+| --- | --- | --- |
+| Lançador Cinderbox existente | Entrada **Stardew Valley** existente | Preservado, sem alteração; Activity/script exato não exportado aqui |
+| `linudex-goose` | `com.dalmac.untitledgooseport/.UnityPlayerActivity` | Abre Untitled Goose Game diretamente |
+| `linudex-botw` | `com.botwrecomp.android/com.botwrecompandroid.BOTWRecompAndroidActivity` | Abre BOTWRecompAndroid diretamente |
+| `linudex-lovers` | `com.winlator/.MainActivity` | Abre a seção **Atalhos** previamente selecionada no Winlator; selecionar Lovers dentro do aplicativo |
+
+Cada auxiliar novo testado contém o shebang Bash e uma chamada correspondente:
+
+```bash
+/data/data/com.termux/files/usr/bin/am start --user 0 -n PACOTE/ACTIVITY
+```
+
+Utilize o par correspondente da tabela no lugar do exemplo e marque o arquivo como executável com `chmod +x`. Intents `MAIN` implícitos somente com o pacote falharam no aparelho; os pares explícitos com `-n` funcionaram. Se uma atualização de APK alterar a Activity, verifique `adb shell dumpsys package <pacote>` no host e procure a entrada `MAIN` / `LAUNCHER`.
+
+Os arquivos desktop instalados localmente são `~/.local/share/applications/untitled-goose-game.desktop`, `zelda-botw.desktop` e `lovers.desktop`. O campo `Exec` chama os auxiliares locais; os ícones são escolhidos separadamente pelo editor do XFCE. Consulte [Configurações](../configs/README.pt.md). Nenhum lançador novo foi adicionado ao boot automático do Linudex.

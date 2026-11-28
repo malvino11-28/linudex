@@ -101,6 +101,14 @@ The optional `xfce/launchers/samsung-browser.desktop` entry opens the Debian-sid
 
 The former v0.5.0 search launcher used broad `#launcher-arrow` selectors in `gtk.css`. These rules also affected the Samsung Internet launcher and mistakenly styled it like the old search bar. The validated fix was to remove only the obsolete selector blocks, preserving unrelated panel styles. The replacement LinuDex Search v3 plugin has its own CSS and remains unaffected. Export the current device CSS, not the outdated repository snapshot, before committing.
 
+## Android games in the XFCE menu — v0.6.1
+
+The four game entries are locally visible in **Whisker → Games** and may be pinned to Docklike. The existing Cinderbox/Stardew Valley launcher was retained. Three additional `.desktop` files were created locally at `~/.local/share/applications/`: `untitled-goose-game.desktop`, `zelda-botw.desktop`, and `lovers.desktop`. Their corresponding Debian helper scripts are `~/.local/bin/linudex-goose`, `linudex-botw`, and `linudex-lovers`; see [Scripts](../scripts/README.md).
+
+The desktop entries use `Type=Application`, `Terminal=false`, `StartupNotify=false`, `Categories=Game;` and an `Exec` pointing to the helper, using the tested `/home/linudex` home path. Icons were set **manually** through XFCE launcher editing with local image files; the icon files and final local desktop entries have **not** been exported to this repository. Do not substitute arbitrary downloaded artwork or claim those icons are included. The Lovers entry opens Winlator's Shortcuts view and **does not** automatically start the Windows game; BOTW is marked experimental in performance documentation.
+
+Do not overwrite global XFCE menu data, old Docklike pins or the v0.5.2 Samsung Internet launcher. These are user-level integration settings, separate from Android/Termux and the Debian boot process.
+
 ## Important
 
 These configurations are optional.
