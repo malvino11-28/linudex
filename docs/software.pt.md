@@ -400,3 +400,24 @@ No Termux, `scripts/termux/start-linux-gpu.sh` inicia manualmente `virgl_test_se
 ### Manutenção e configurações preservadas
 
 Diretórios selecionados de cache de navegadores Linux foram removidos de `~/.cache` (aproximadamente 1,1 GB de cache total antes da limpeza); perfis dos aplicativos e caches Mesa/Box64/XFCE foram preservados. A economia é de armazenamento, não de RAM ou velocidade comprovadas. A inspeção RSS/PSS não indicou consumo anormal do painel XFCE. Testes PRoot não justificaram mudar `--shared-tmp`, `--sysvipc`, `--link2symlink` ou bindings. O ADB confirmou bucket de standby 5, execução em segundo plano permitida, exceções Doze para Termux/Termux:X11/Termux:API e o limite phantom anterior de 2147483647. O estado térmico permaneceu 0 nas amostras em repouso e após dez minutos de vídeo/múltiplas abas. Não foram aplicadas novas configurações globais de energia, temperatura ou RAM Plus. Consulte [Benchmarks](benchmarks.pt.md).
+
+## 18. Jogos Android e lançadores XFCE — v0.6.1
+
+As quatro entradas da categoria **Jogos** do Whisker utilizam o ambiente de jogos nativo do Android/DeX, não o servidor X11 do Debian. O Debian chama o TermuxAm em `/data/data/com.termux/files/usr/bin/am` para iniciar explicitamente uma Activity Android. Isso evita o erro `unable to resolve Intent` observado ao solicitar a abertura somente pelo pacote. Os scripts e lançadores `.desktop` são opcionais e locais ao usuário; os scripts de boot não foram modificados.
+
+| Jogo | Método de execução no Android | Comportamento do lançador XFCE |
+| --- | --- | --- |
+| Stardew Valley | Versão de PC pelo Cinderbox | Lançador local **Stardew Valley** existente, preservado |
+| Untitled Goose Game | Port Android de Dalmac, `com.dalmac.untitledgooseport` | `linudex-goose` chama `com.dalmac.untitledgooseport/.UnityPlayerActivity` |
+| The Legend of Zelda: Breath of the Wild | BOTWRecompAndroid, `com.botwrecomp.android` | `linudex-botw` chama `com.botwrecomp.android/com.botwrecompandroid.BOTWRecompAndroidActivity` |
+| Lovers in a Dangerous Spacetime | Jogo Windows pelo Winlator 11.2 | `linudex-lovers` abre `com.winlator/.MainActivity`; é necessário **selecionar Lovers nos Atalhos do Winlator** |
+
+Os auxiliares novos foram testados em `~/.local/bin/linudex-goose`, `linudex-botw` e `linudex-lovers`, com entradas `~/.local/share/applications/untitled-goose-game.desktop`, `zelda-botw.desktop` e `lovers.desktop`. Os arquivos de desktop utilizam `Categories=Game;`, `Terminal=false` e ícones de imagem escolhidos no editor do XFCE; a fixação no Docklike é opcional. Consulte [Scripts](../scripts/README.pt.md) e [Configurações](../configs/README.pt.md). Se um lançador falhar após atualizar o APK, confira novamente o nome da Activity do Android.
+
+A seção **Atalhos** do Winlator já contém o Lovers funcional, evitando abrir o desktop Windows do container. A Activity de exibição do jogo não é exportada para outros aplicativos Android; portanto, o fluxo XFCE validado abre a interface do Winlator, **não inicia o jogo diretamente**. A configuração jogável usa **1280×720**, Vortek, WineD3D para Direct3D, VirGL para OpenGL, Box64 Performance, VSync desligado e limite de 30 FPS. Alternativas DXVK/VirGL e WineD3D/Gladio foram descartadas por corrupção gráfica ou desempenho insuficiente.
+
+**Ajustes do Android:** não foram aplicados overclock, root, mudanças nos limites térmicos, perfis globais de energia nem novos ajustes de memória. A opção Game Booster no Game Hub/Game Plugins pôde ser ativada, mas não acessada no dispositivo; não houve ganho mensurado. As limitações de FPS do BOTW não foram resolvidas por ajustes gerais do host. Consulte [Benchmarks](benchmarks.pt.md).
+
+**Teste excluído:** o `peiikai/LASRecomp` oficial Beta 6.1 para Link's Awakening encerrou no Android 12 durante `LASRecompActivity.unpackBuilder`, com `java.lang.NoSuchMethodError: InputStream.readAllBytes()`. Um driver personalizado soulexit PanVK funcionava em uma build de teste anterior, mas não foi a causa dessa exceção Java de inicialização. Não foi validado um APK substituto compatível para a seleção final de quatro jogos.
+
+**Créditos de terceiros:** jogos e camadas de compatibilidade não são desenvolvidos pelo Linudex: Stardew Valley / ConcernedApe, Cinderbox, Untitled Goose Game / House House e o port Android de Dalmac, Lovers in a Dangerous Spacetime / Asteroid Base, [Winlator](https://github.com/brunodev85/winlator), The Legend of Zelda: Breath of the Wild / Nintendo e BOTWRecompAndroid. LASRecomp e seus colaboradores recebem crédito pelo teste separado de compatibilidade malsucedido. O repositório não distribui binários dos jogos, dados proprietários nem arte de terceiros.
