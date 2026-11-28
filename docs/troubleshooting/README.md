@@ -16,6 +16,8 @@ This directory collects version-specific troubleshooting records for Linudex. Ea
 | v0.5.0 — Windows 10-inspired desktop           | [Troubleshooting v0.5.0](troubleshooting-v0.5.0.md) | ABNT2, physical keyboard, ARM64 browsers, Chromium sandbox, Cloudflare, Netflix, YouTube and Android monitor              |
 | v0.5.1 — Desktop usability refinements         | [Troubleshooting v0.5.1](troubleshooting-v0.5.1.md) | AndroidStorage, search compilation and focus, GTK results, TermuxAm, QuickMenu, and Wi-Fi icon                            |
 | v0.5.2 — Secure Browsing & Android Integration | [Troubleshooting v0.5.2](troubleshooting-v0.5.2.md) | Linux browser sandbox, Bubblewrap, LibreWolf, Samsung Internet/DeX focus and F11, legacy search CSS                       |
+| v0.6.0 — Performance and system maintenance | [Troubleshooting v0.6.0](troubleshooting-v0.6.0.md) | Termux:X11 retries and socket, glxinfo BadMatch, PRoot file-operation performance |
+| v0.6.1 — Android gaming and XFCE integration | [Troubleshooting v0.6.1](troubleshooting-v0.6.1.md) | Android intents, Winlator/Lovers (Gladio, DXVK, WineD3D), BOTW, LASRecomp and Game Booster |
 | v0.7.0 — Storage Integration | [Troubleshooting v0.7.0](troubleshooting-v0.7.0.md) | microSD bind, volume identifier typo, folder thumbnails and migration safety |
 
 ## Related documentation
