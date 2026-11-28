@@ -63,6 +63,14 @@ Version **v0.6.0** investigates Android, Termux, Debian, RAM, process management
 - Kept compatibility launchers separate from the existing automatic XFCE startup.
 - Integrated enclosure, hub, video and external audio connections, and two 80 mm cooling fans with preliminary thermal testing in v0.4.0.
 
+## v0.6.1 — Android gaming and XFCE integration
+
+Version **v0.6.1** evaluates Android-side game execution on the Galaxy S10+ (Exynos 9820/Mali-G76) and adds Debian/XFCE launchers for the tested titles. **Stardew Valley** (PC edition via Cinderbox), **Untitled Goose Game** (Dalmac Android port) and **Lovers in a Dangerous Spacetime** (Winlator 11.2) were playable in the tested configurations. **The Legend of Zelda: Breath of the Wild** (BOTWRecompAndroid) launched but remains **experimental**, with insufficient gameplay FPS. These are device-specific observations, not a general compatibility claim.
+
+The Whisker Menu's **Games** category exposes all four entries; icons were selected locally in XFCE and the entries can be pinned to Docklike. The Debian scripts call Android's Activity Manager through TermuxAm: games run **on Android/DeX, not inside Debian's X11 session**. The Lovers launcher opens Winlator's **Shortcuts** section; the game must still be selected there. Stardew Valley's earlier Cinderbox launcher was retained; no duplicate was added.
+
+No general Android GPU, thermal or power-limit tweak was introduced: Game Booster could not be accessed for a controlled comparison. **Link's Awakening / LASRecomp** is excluded because the tested Beta 6.1 APK crashes on Android 12 with a Java API compatibility error. See [Software Setup](docs/software.md), [Benchmarks](docs/benchmarks.md), [Scripts](scripts/README.md) and [Configurations](configs/README.md) for methods, launchers, results and limitations.
+
 ## Architecture
 
 ```text
