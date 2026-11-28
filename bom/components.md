@@ -51,7 +51,6 @@ The prices listed below reflect the amounts actually paid for the components dur
 | Component                                  | Purpose                   | Status                  |
 | ------------------------------------------ | ------------------------- | ----------------------- |
 | Dedicated Full HD (1920×1080) HDMI monitor | Dedicated Linudex display | Not purchased           |
-| SD and/or microSD card                     | Storage expansion         | Optional; not purchased |
 
 ## Costs
 
@@ -73,3 +72,11 @@ For build comparisons, the documentation distinguishes:
 2. **Full replacement value** — a possible future estimate including the phone and other already-owned equipment.
 
 The enclosure, power strip, USB-C extension and audio extension are part of this build, but can be omitted or replaced in other implementations. Likewise, any compatible HDMI monitor or TV and equivalent input peripherals can be used.
+
+## Storage expansion — v0.7.0
+
+| Component | Capacity | Status | Cost |
+| --- | --- | --- | --- |
+| microSD card (phone slot) | 128 GB nominal | Installed and validated | Not reported |
+
+The previously documented spending total excludes this card; its price and brand are unknown. The total has not been recalculated.

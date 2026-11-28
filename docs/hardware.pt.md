@@ -117,7 +117,7 @@ Confira a tabela completa em [Benchmarks](benchmarks.pt.md). A configuração at
 
 O hub fornece saída HDMI para monitor externo. O **cabo HDMI de 2 metros já foi adquirido e testado com sucesso**, utilizando temporariamente um dos monitores do PC. Portanto, a saída de vídeo da montagem está funcional, mesmo sem monitor dedicado.
 
-O kit de teclado e mouse sem fio está em uso; o hub também permite periféricos USB com fio. Os leitores SD e microSD estão disponíveis no hub, mas a compra de cartões para expansão de armazenamento permanece opcional.
+O kit de teclado e mouse sem fio está em uso; o hub também permite periféricos USB com fio. Os leitores SD e microSD estão disponíveis no hub; a expansão da v0.7.0 utiliza um microSD inserido no celular.
 
 ## Pendências de validação da v0.4.0
 
@@ -127,3 +127,7 @@ O kit de teclado e mouse sem fio está em uso; o hub também permite periférico
 A ausência de monitor próprio não impede o fechamento da integração física: a saída HDMI já foi testada com um monitor emprestado do setup existente. Uma aquisição posterior pode ser documentada sem alterar retroativamente os resultados da v0.4.0.
 
 Os custos dos componentes estão na [lista de materiais](../bom/components.pt.md).
+
+## Expansão de armazenamento — v0.7.0
+
+Um cartão microSD nominal de 128 GB foi instalado no Galaxy S10+ e reconhecido pelo Android (117 GiB reportados por df -h). O armazenamento interno compartilhado e o cartão foram integrados ao Debian sem root. Marca, modelo exato, formato do sistema de arquivos e custo não foram informados; velocidade e durabilidade não foram medidas. Veja [Software](software.pt.md).

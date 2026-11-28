@@ -421,3 +421,43 @@ The three new helpers were tested at `~/.local/bin/linudex-goose`, `linudex-botw
 **Excluded test:** the official `peiikai/LASRecomp` Beta 6.1 for Link's Awakening crashed on Android 12 during `LASRecompActivity.unpackBuilder` with `java.lang.NoSuchMethodError: InputStream.readAllBytes()`. A custom soulexit PanVK driver had worked in an earlier test build, but was not the cause of this Java startup exception. No compatible release or replacement APK was validated for the final four-game selection.
 
 **Third-party attribution:** games and compatibility software are external to Linudex: Stardew Valley / ConcernedApe, Cinderbox, Untitled Goose Game / House House and the Dalmac Android port, Lovers in a Dangerous Spacetime / Asteroid Base, [Winlator](https://github.com/brunodev85/winlator), The Legend of Zelda: Breath of the Wild / Nintendo and BOTWRecompAndroid. LASRecomp and its contributors are credited for the separate, unsuccessful compatibility test; no game binaries, proprietary game data or third-party artwork are distributed in this repository.
+
+## 19. Storage Integration — v0.7.0
+
+### Host and microSD
+
+The Galaxy S10+ with Android 12 and its existing All files access permission for Termux exposed a 128 GB microSD as `/storage/F0E9-334E`. On 28 November 2026, `df -h` reported 117 GiB available on the card (2.5 MiB used) and 31 GiB available on the internal 110 GiB user volume. Listing the parent `/storage` failed, but listing the actual volume, creating and deleting a test file succeeded. The private Termux directory on the card did not exist and was not needed. These permissions are specific to the tested configuration.
+
+In Termux, first test the actual card path with `ls -la /storage/F0E9-334E/`, then test the bind in a separate guest session:
+
+```bash
+proot-distro login linudex --user linudex --bind /storage/F0E9-334E:/mnt/linudex-sd
+```
+
+Inside Debian, verify `ls -la /mnt/linudex-sd/` and create/delete a temporary file with `testfile=$(mktemp /mnt/linudex-sd/.linudex-test.XXXXXX) && rm -- "$testfile"`. Exit the test guest. The tested startup script added a conditional bind using the fixed volume path; the repository variant uses `LINUDEX_SDCARD_PATH` (not separately device-tested). Set it to the actual host path in the startup environment, including automatic launchers if applicable:
+
+```bash
+LINUDEX_SDCARD_PATH=/storage/F0E9-334E bash ~/start-linudex.sh
+```
+
+In the main Debian session create `ln -sT /mnt/linudex-sd ~/SDStorage` once. The pre-existing `~/AndroidStorage -> /storage/emulated/0` was retained. Never chmod the unbound mount directory to make it writable; verify access and capacity with `ls -la ~/SDStorage/` and `df -h ~/SDStorage`. The card must remain present during file operations.
+
+### Personal folders
+
+Keep the existing `~/.config/user-dirs.dirs` unchanged. The original directories were copied, checked byte-for-byte and backed up before replacement with symbolic links:
+
+| Debian home | AndroidStorage |
+| --- | --- |
+| Downloads | Download |
+| Documents | Documents |
+| Pictures | Pictures |
+| Music | Music |
+| Videos | Movies |
+
+Desktop, Templates, Public, Games, private application data and Wine prefixes were not migrated. Close applications using the folders first. For each mapping, verify that both directories exist, that the source contains only ordinary files/directories, and that the destination is writable. Use `cp -rn "$source/." "$destination/"` and compare every source file with its destination using `cmp`; stop on conflicts or errors. Preserve empty directories and verify them as well. Only after all copies are verified, move the original directories into a unique backup under `~/.linudex/storage-backup-v0.7.0.XXXXXX` (created with mktemp -d), and use `ln -sT "$destination" "$source"` to create each link. If link creation fails, restore its original directory immediately. Keep the backups until satisfied with the migration. For rollback, first preserve new shared files, then remove only verified symbolic links (never use recursive deletion on the target) and move the corresponding backed-up directories back. Do not remove Android files as part of rollback.
+
+### Thunar and validation
+
+Thunar 4.20.2, Tumbler 4.20.0 and GVFS 1.57.2 were present; ImageMagick was installed. The custom folder thumbnailer and its registration are described in [Scripts](../scripts/README.md) and [Configurations](../configs/README.md). Local PNGs are user-supplied, not bundled. Add both storage links as sidebar shortcuts; personalized icons were retained there on the tested setup.
+
+Reported validation passed on 28 November: full phone reboot, normal desktop startup, persistent icons/shortcuts, read/write/delete in both storages and all five personal folders, bidirectional visibility of a test download file, Chromium and Samsung Internet downloads, LibreOffice document saving, XFCE screenshots, copying/deleting on microSD and game launcher checks. A temporary copy of the startup script with a nonexistent card path simulated absent-card startup: XFCE and internal folders remained available, with no writes to the empty mount point. Physical hot removal and universal device compatibility were not tested. Shared storage does not preserve all Linux filesystem semantics; keep executable scripts, binaries, symlinks and private application state in Debian.

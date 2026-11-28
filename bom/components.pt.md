@@ -53,7 +53,6 @@ alterações de preço, disponibilidade ou especificações.
 | Componente                                    | Finalidade                  | Situação                       |
 | --------------------------------------------- | --------------------------- | ------------------------------ |
 | Monitor dedicado Full HD (1920×1080) com HDMI | Tela própria para o Linudex | Não adquirido                  |
-| Cartão SD e/ou microSD                        | Expansão de armazenamento   | Opcional; compra não realizada |
 
 ## Custos
 
@@ -75,3 +74,11 @@ Para comparar montagens, a documentação distingue:
 2. **Valor total de reposição** — eventual estimativa futura incluindo smartphone e demais itens já possuídos.
 
 O gabinete, a extensão elétrica e os dois extensores de conexão/áudio fazem parte desta montagem, mas podem ser omitidos ou substituídos em outras implementações. Da mesma forma, qualquer monitor ou TV compatível com HDMI e periféricos de entrada equivalentes podem ser utilizados.
+
+## Expansão de armazenamento — v0.7.0
+
+| Componente | Capacidade | Estado | Custo |
+| --- | --- | --- | --- |
+| microSD (slot do celular) | 128 GB nominal | Instalado e validado | Não informado |
+
+O total de gastos anteriormente documentado exclui o cartão; preço e marca são desconhecidos. O total não foi recalculado.

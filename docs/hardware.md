@@ -117,7 +117,7 @@ See [Benchmarks](benchmarks.md) for the full table. The present dual-exhaust arr
 
 The hub provides HDMI output to an external monitor. The **2 m HDMI cable has already been purchased and tested successfully** using a monitor from the user's PC. Video output is therefore functional even though a dedicated monitor has not yet been purchased.
 
-The wireless keyboard and mouse kit is in use; the hub also supports wired USB input devices. Its SD and microSD slots are available, but purchasing memory cards remains an optional future storage expansion.
+The wireless keyboard and mouse kit is in use; the hub also supports wired USB input devices. Its SD and microSD slots are available; the v0.7.0 expansion instead uses a microSD inserted into the phone.
 
 ## Pending v0.4.0 validation
 
@@ -127,3 +127,7 @@ The wireless keyboard and mouse kit is in use; the hub also supports wired USB i
 A dedicated monitor is not required to complete the physical integration: HDMI output has already been validated using an existing display. A later monitor purchase can be documented without retroactively changing v0.4.0 measurements.
 
 Component costs are recorded in the [bill of materials](../bom/components.md).
+
+## Storage expansion — v0.7.0
+
+A nominal 128 GB microSD card was installed in the Galaxy S10+ and recognized by Android (117 GiB reported by df -h). Internal shared storage and the card were integrated into Debian without root. Brand, exact model, filesystem format and cost were not provided; speed and endurance were not benchmarked. See [Software Setup](software.md).
