@@ -16,6 +16,8 @@ Este diretório reúne os registros de solução de problemas do Linudex, organi
 | v0.5.0 — Interface inspirada no Windows 10       | [Problemas da v0.5.0](troubleshooting-v0.5.0.pt.md)    | ABNT2, teclado físico, navegadores ARM64, sandbox do Chromium, Cloudflare, Netflix, YouTube e monitor Android   |
 | v0.5.1 — Refinamentos de usabilidade do desktop  | [Problemas da v0.5.1](troubleshooting-v0.5.1.pt.md)    | AndroidStorage, compilação e foco da pesquisa, resultados GTK, TermuxAm, QuickMenu e ícone Wi-Fi                |
 | v0.5.2 — Navegação e integração Android          | [Problemas da v0.5.2](troubleshooting-v0.5.2.pt.md)    | Sandbox de navegadores Linux, Bubblewrap, LibreWolf, foco e F11 no Samsung Internet/DeX, CSS antigo da pesquisa |
+| v0.6.0 — Desempenho e manutenção do sistema | [Problemas da v0.6.0](troubleshooting-v0.6.0.pt.md) | Tentativas e socket do Termux:X11, erro BadMatch do glxinfo, desempenho de arquivos no PRoot |
+| v0.6.1 — Jogos Android e integração XFCE | [Problemas da v0.6.1](troubleshooting-v0.6.1.pt.md) | Intents Android, Winlator/Lovers (Gladio, DXVK, WineD3D), BOTW, LASRecomp e Game Booster |
 | v0.7.0 — Storage Integration | [Problemas da v0.7.0](troubleshooting-v0.7.0.pt.md) | Bind do microSD, identificador incorreto, miniaturas e segurança da migração |
 
 ## Documentação relacionada
