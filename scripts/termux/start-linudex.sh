@@ -7,6 +7,11 @@ LINUX_USER="${LINUDEX_USER:-linudex}"
 DISPLAY_NUMBER="${LINUDEX_DISPLAY:-:1}"
 PULSE_SERVER_ADDRESS="${LINUDEX_PULSE_SERVER:-tcp:127.0.0.1}"
 
+# v0.7.0 - Optional microSD storage (set the Android volume path before startup).
+SDCARD_PATH="${LINUDEX_SDCARD_PATH:-}"
+SDCARD_MOUNT="/mnt/linudex-sd"
+STORAGE_ARGS=()
+
 log() {
 	printf '[Linudex] %s\n' "$1"
 }
@@ -134,10 +139,19 @@ log 'Starting Android status monitor...'
 "$HOME/.linudex/bin/android-monitor-control.sh" start ||
 	log 'Warning: Android monitor could not be started.'
 
+# v0.7.0 - MicroSD integration
+if [ -n "$SDCARD_PATH" ] && [ -d "$SDCARD_PATH" ] && [ -r "$SDCARD_PATH" ] && [ -x "$SDCARD_PATH" ]; then
+    log 'MicroSD detected. Integrating secondary storage...'
+    STORAGE_ARGS+=(--bind "$SDCARD_PATH:$SDCARD_MOUNT")
+else
+    log 'Warning: MicroSD unavailable or not configured. Starting without secondary storage.'
+fi
+
 log "Starting Debian '$DISTRO_NAME' as user '$LINUX_USER'..."
 proot-distro login "$DISTRO_NAME" \
 	--user "$LINUX_USER" \
 	--shared-tmp \
+	"${STORAGE_ARGS[@]}" \
 	--env DISPLAY="$DISPLAY_NUMBER" \
 	--env PULSE_SERVER="$PULSE_SERVER_ADDRESS" \
 	-- bash -lc '
