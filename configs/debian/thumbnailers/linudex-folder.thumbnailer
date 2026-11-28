@@ -1,0 +1,6 @@
+[Thumbnailer Entry]
+Version=1.0
+Type=X-Thumbnailer
+Name=LinuDex Folder Thumbnailer
+MimeType=inode/directory;
+Exec=/home/linudex/.local/bin/linudex-folder-thumbnailer %s %i %o
