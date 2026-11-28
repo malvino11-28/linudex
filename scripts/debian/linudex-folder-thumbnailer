@@ -1,0 +1,21 @@
+#!/bin/bash
+
+ICONS="$HOME/.local/share/linudex/icons"
+
+case "${2%/}" in
+    "$HOME/AndroidStorage"|/storage/emulated/0)
+        ICON="$ICONS/android-storage.png"
+        ;;
+    "$HOME/SDStorage"|/mnt/linudex-sd)
+        ICON="$ICONS/sd-storage.png"
+        ;;
+    *)
+        exit 1
+        ;;
+esac
+
+if command -v magick >/dev/null 2>&1; then
+    magick "$ICON" -thumbnail "${1}x${1}" "PNG:$3"
+else
+    convert "$ICON" -thumbnail "${1}x${1}" "PNG:$3"
+fi
