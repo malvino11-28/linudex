@@ -440,3 +440,48 @@ linudex-gpu glxgears -info
 ```
 
 `linudex-gpu` requires an already-running VirGL server and the shared `/tmp/.virgl_test` socket. It does **not** automatically start or stop the server, change the XFCE renderer, or configure Mesa globally. Real application performance tests are deferred. The legacy v0.3.0 experimental `start-wine-gpu.sh` workflow is not replaced or claimed to be validated by these scripts. See [Benchmarks](../docs/benchmarks.md).
+
+## Android game launcher helpers — v0.6.1
+
+The following scripts were **created and tested locally on the Debian guest** under `~/.local/bin/`. They are not part of the checked-in `scripts/debian/` directory yet. Do not claim that a fresh clone installs them automatically. They use TermuxAm's Android activity manager; unlike the v0.6.0 `linudex-gpu` helper, they do not change Mesa or VirGL settings.
+
+| Local script | Validated Android action | Behavior |
+| --- | --- | --- |
+| Existing Cinderbox launcher | Existing **Stardew Valley** entry | Retained without modification; exact script/Activity not exported here |
+| `linudex-goose` | `com.dalmac.untitledgooseport/.UnityPlayerActivity` | Opens Untitled Goose Game directly |
+| `linudex-botw` | `com.botwrecomp.android/com.botwrecompandroid.BOTWRecompAndroidActivity` | Opens BOTWRecompAndroid directly |
+| `linudex-lovers` | `com.winlator/.MainActivity` | Opens Winlator's previously selected **Shortcuts** section; select Lovers inside Winlator |
+
+The script body of each newly tested helper is a Bash shebang followed by the appropriate call:
+
+```bash
+/data/data/com.termux/files/usr/bin/am start --user 0 -n PACKAGE/ACTIVITY
+```
+
+Use the corresponding values in the table (without placeholders) and mark the helper executable with `chmod +x`. Package-only implicit `MAIN` intents failed on this device; explicit `-n` activity pairs succeeded. To recheck an activity after an APK update, inspect `adb shell dumpsys package <package>` on the host and find its `MAIN` / `LAUNCHER` entry.
+
+### Reusable Android launcher script
+
+Each user can substitute a different installed game. In the Debian guest, create `~/.local/bin/linudex-my-game` with this **example** (the package and activity below are placeholders, not a real tested title):
+
+```bash
+#!/usr/bin/env bash
+
+PACKAGE="com.example.game"
+ACTIVITY=".MainActivity"
+
+/data/data/com.termux/files/usr/bin/am start --user 0 -n "$PACKAGE/$ACTIVITY"
+```
+
+Identify the installed package and its launchable activity using ADB on the Android host or connected PC:
+
+```bash
+adb shell pm list packages -3
+adb shell dumpsys package com.example.game
+```
+
+Find the `android.intent.action.MAIN` entry with `android.intent.category.LAUNCHER`. Replace both values in the script with the actual `package/Activity` pair; some activities use a fully qualified class name instead of the leading-dot shorthand. Then run `chmod +x ~/.local/bin/linudex-my-game` and test it **from Debian** before creating its XFCE entry. This launcher works only when the Android activity can be started externally; wrappers such as Winlator may expose only their frontend, not the selected Windows game.
+
+The corresponding generic `.desktop` example is in [Configurations](../configs/README.md).
+
+The locally installed XFCE desktop files are `~/.local/share/applications/untitled-goose-game.desktop`, `zelda-botw.desktop`, and `lovers.desktop`. Their `Exec` commands target the local helpers, while icons are selected separately through the XFCE launcher editor; see [Configurations](../configs/README.md). No new launchers were added to Linudex automatic boot.

@@ -324,3 +324,20 @@ Aplicativo OpenGL Debian (GALLIUM_DRIVER=virpipe)
 O servidor opcional é iniciado **manualmente** no Termux com `start-linux-gpu.sh`; `linudex-gpu <aplicativo> [argumentos]` seleciona `virpipe` apenas para o processo filho no Debian. Não foram adicionados overrides globais Mesa/EGL nem automação do ciclo de vida. Os testes de aceleração em aplicativos reais foram adiados.
 
 A inicialização agora aguarda o socket Unix do Termux:X11, em vez de depender apenas de esperas fixas, e corrige as tentativas de abertura da atividade Android. O PRoot preserva `--shared-tmp` e as opções anteriores de IPC e links: os testes com arquivos não justificaram mudanças nos bindings. As exceções de energia e o limite de processos phantom foram verificados, não implementados novamente na v0.6.0.
+
+## Fluxo de abertura dos jogos Android — v0.6.1
+
+A integração de jogos da v0.6.1 segue o precedente do Samsung Internet: o XFCE fornece **lançadores**, enquanto o Android/DeX executa os jogos. O Debian não renderiza nem hospeda as janelas dos aplicativos Android.
+
+```text
+Whisker XFCE → entrada .desktop do usuário → Debian ~/.local/bin/linudex-*
+    → TermuxAm (am start --user 0 -n ...)
+    → Activity Android / Samsung DeX
+       ├─ Untitled Goose Game (port Android)
+       ├─ BOTWRecompAndroid (experimental)
+       └─ Winlator → Atalhos → selecionar Lovers manualmente
+```
+
+O lançador anterior do Stardew Valley/Cinderbox utiliza o mesmo conceito de controle do Android e foi preservado. Os dois lançadores diretos identificam pares explícitos `pacote/Activity`; o lançador do Winlator abre somente a `MainActivity` exportada. A Activity que exibe o jogo no Winlator não está exportada para outros aplicativos, portanto esse caminho **não** inicia o jogo diretamente. Componentes Android podem mudar após atualizações dos aplicativos.
+
+Os jogos Android testados **não** utilizam o caminho VirGL/ANGLE opcional do Debian introduzido na v0.6.0. Não foram adicionados controles globais de GPU, energia ou temperatura. Consulte [Software](software.pt.md) e [Benchmarks](benchmarks.pt.md).

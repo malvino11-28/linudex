@@ -324,3 +324,20 @@ Debian OpenGL application (GALLIUM_DRIVER=virpipe)
 The optional server starts **manually** in Termux using `start-linux-gpu.sh`; `linudex-gpu <application> [arguments]` selects `virpipe` only for the Debian child process. Global Mesa/EGL overrides and automated lifecycle handling were not introduced. Real-world application acceleration testing is deferred.
 
 Startup now waits for the Termux:X11 Unix socket rather than relying solely on fixed delays and fixes the Android activity retry loop. PRoot retains its existing `--shared-tmp`, IPC, and link settings: file-operation comparisons did not justify changing bindings. Existing Android power exemptions and the phantom-process limit were verified, not newly introduced in v0.6.0.
+
+## Android game launch flow — v0.6.1
+
+The v0.6.1 gaming integration follows the Samsung Internet precedent: XFCE provides **launcher controls**, while the Android/DeX host executes the games. Debian does not render or host the Android game windows.
+
+```text
+XFCE Whisker → user .desktop entry → Debian ~/.local/bin/linudex-*
+    → TermuxAm (am start --user 0 -n ...)
+    → Android Activity / Samsung DeX
+       ├─ Untitled Goose Game (native Android port)
+       ├─ BOTWRecompAndroid (experimental)
+       └─ Winlator → Shortcuts → select Lovers manually
+```
+
+The existing Stardew Valley/Cinderbox launcher uses the same Android control concept and was kept intact. The two direct-game launcher paths identify explicit `package/activity` pairs; the Winlator launcher opens the exported `MainActivity` only. Winlator's game-rendering activity is not exported to external applications, so this path is **not** direct game execution. Android launcher components may change across application updates.
+
+The tested Android games do **not** use the optional Debian VirGL/ANGLE pipeline from v0.6.0. No new system-wide GPU, power or thermal control was added. See [Software Setup](software.md) and [Benchmarks](benchmarks.md).
