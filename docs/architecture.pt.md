@@ -341,3 +341,18 @@ Whisker XFCE → entrada .desktop do usuário → Debian ~/.local/bin/linudex-*
 O lançador anterior do Stardew Valley/Cinderbox utiliza o mesmo conceito de controle do Android e foi preservado. Os dois lançadores diretos identificam pares explícitos `pacote/Activity`; o lançador do Winlator abre somente a `MainActivity` exportada. A Activity que exibe o jogo no Winlator não está exportada para outros aplicativos, portanto esse caminho **não** inicia o jogo diretamente. Componentes Android podem mudar após atualizações dos aplicativos.
 
 Os jogos Android testados **não** utilizam o caminho VirGL/ANGLE opcional do Debian introduzido na v0.6.0. Não foram adicionados controles globais de GPU, energia ou temperatura. Consulte [Software](software.pt.md) e [Benchmarks](benchmarks.pt.md).
+
+## Caminhos de armazenamento compartilhado — v0.7.0
+
+```text
+Armazenamento interno Android (/storage/emulated/0)
+  -> acesso PRoot existente -> ~/AndroidStorage
+  -> ~/Downloads, Documents, Pictures, Music, Videos
+MicroSD Android (/storage/F0E9-334E no aparelho testado)
+  -> --bind condicional do PRoot -> /mnt/linudex-sd
+  -> ~/SDStorage
+Ambos os atalhos -> Thunar, visão principal e barra lateral (Tumbler)
+Sistema privado Debian -> sistema, executáveis, configurações, prefixos Wine
+```
+
+O microSD é opcional. Sem caminho acessível, a inicialização omite o bind e o diretório subjacente deve permanecer inacessível ao usuário normal para evitar gravações acidentais no armazenamento interno. O PRoot mapeia caminhos, sem conceder permissões Android ou montar fisicamente o sistema de arquivos. Os cinco caminhos XDG permanecem inalterados; links simbólicos apontam às pastas compartilhadas. Android e Debian acessam os mesmos arquivos; os backups temporários da migração são separados. No aparelho, `df -h` indicou aproximadamente 110 GiB para armazenamento interno do usuário e 117 GiB para o cartão nominal de 128 GB. Não foram testados novo formato de sistema de arquivos, root ou remoção física durante sessão ativa. Veja [Software](software.pt.md).

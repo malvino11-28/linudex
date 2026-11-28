@@ -341,3 +341,18 @@ XFCE Whisker → user .desktop entry → Debian ~/.local/bin/linudex-*
 The existing Stardew Valley/Cinderbox launcher uses the same Android control concept and was kept intact. The two direct-game launcher paths identify explicit `package/activity` pairs; the Winlator launcher opens the exported `MainActivity` only. Winlator's game-rendering activity is not exported to external applications, so this path is **not** direct game execution. Android launcher components may change across application updates.
 
 The tested Android games do **not** use the optional Debian VirGL/ANGLE pipeline from v0.6.0. No new system-wide GPU, power or thermal control was added. See [Software Setup](software.md) and [Benchmarks](benchmarks.md).
+
+## Shared storage paths — v0.7.0
+
+```text
+Android internal shared storage (/storage/emulated/0)
+  -> existing PRoot access -> ~/AndroidStorage
+  -> ~/Downloads, Documents, Pictures, Music, Videos
+Android microSD (/storage/F0E9-334E on tested device)
+  -> conditional PRoot --bind -> /mnt/linudex-sd
+  -> ~/SDStorage
+Both shortcuts -> Thunar main view and sidebar (Tumbler thumbnails)
+Debian private filesystem -> system, executables, configs, Wine prefixes
+```
+
+The microSD is optional. Without an accessible card path, startup omits the bind and the underlying mount directory must remain inaccessible to the normal user to avoid writing to internal storage by mistake. PRoot maps paths rather than granting Android permissions or mounting a physical filesystem. The five XDG paths remain unchanged; symbolic links resolve to shared Android directories. Android and Debian access the same files; temporary migration backups are separate. On this device, `df -h` reported approximately 110 GiB for internal user storage and 117 GiB for the nominal 128 GB card. No new filesystem format, root access, or physical removal during an active session was tested. See [Software Setup](software.md).

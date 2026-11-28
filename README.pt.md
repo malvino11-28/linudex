@@ -71,6 +71,10 @@ A categoria **Jogos** do Whisker reúne quatro entradas; os ícones foram escolh
 
 Não foram aplicados ajustes globais de GPU, limites térmicos ou energia no Android: o Game Booster não pôde ser acessado para comparação controlada. **Link's Awakening / LASRecomp** ficou fora da versão, pois a Beta 6.1 testada encerra no Android 12 devido a incompatibilidade com a API Java. Consulte [Software](docs/software.pt.md), [Benchmarks](docs/benchmarks.pt.md), [Scripts](scripts/README.pt.md) e [Configurações](configs/README.pt.md) para métodos, lançadores, resultados e limitações.
 
+## v0.7.0 — Storage Integration
+
+A versão **v0.7.0** integra um cartão microSD de 128 GB e o armazenamento interno compartilhado do Android ao Debian/XFCE no Galaxy S10+. Um bind opcional do PRoot disponibiliza o cartão em `~/SDStorage`, enquanto `~/AndroidStorage` mantém o acesso aos arquivos internos compartilhados. Downloads, Documents, Pictures, Music e Videos apontam para as pastas correspondentes do Android, sem duplicação contínua ou sincronização. Os dois atalhos de armazenamento receberam miniaturas personalizadas via Tumbler no Thunar, inclusive na barra lateral. Leitura, escrita, exclusão, persistência após reinicialização, compatibilidade com aplicativos e inicialização simulada sem cartão foram validadas no aparelho testado. Não foi necessário root nem mover o Debian. Veja [Software](docs/software.pt.md), [Arquitetura](docs/architecture.pt.md) e [Troubleshooting](docs/troubleshooting/troubleshooting-v0.7.0.pt.md).
+
 ## Arquitetura
 
 ```text
