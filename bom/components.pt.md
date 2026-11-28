@@ -25,6 +25,7 @@ Esta lista de materiais (BOM) registra os componentes adquiridos para a integra�
 | Extensor USB-C macho → fêmea                  | Extensão da conexão USB-C do smartphone                                    | **Opcional**  | Adquirido e testado com o hub                                          |  R$ 44,98 |
 | Extensão de áudio P2 3,5 mm — 50 cm           | Saída de áudio acessível na traseira do gabinete                           | **Opcional**  | Adquirida, instalada e testada                                         |  R$ 22,71 |
 | Cabo HDMI — 2 m                               | Conexão do hub a uma tela externa                                          | Montagem v0.4 | Adquirido e testado                                                    |  R$ 32,90 |
+| microSD SanDisk Ultra — 128 GB, até 120 MB/s anunciados | Armazenamento secundário no slot do celular | **Opcional** | Adquirido, instalado e validado na v0.7.0 | R$ 16,49 |
 
 A classificação **opcional** indica que o item não é necessário ao funcionamento básico do Linudex; ainda assim, ele integra a montagem física documentada.
 
@@ -58,8 +59,8 @@ alterações de preço, disponibilidade ou especificações.
 
 | Indicador                                             |             Valor |
 | ----------------------------------------------------- | ----------------: |
-| Componentes adquiridos — total incremental            |     **R$ 579,05** |
-| Parcela correspondente aos itens opcionais adquiridos |         R$ 337,31 |
+| Componentes adquiridos — total incremental            |     **R$ 595,54** |
+| Parcela correspondente aos itens opcionais adquiridos |         R$ 353,80 |
 | Parcela correspondente aos demais itens adquiridos    |         R$ 241,74 |
 | Smartphone já possuído                                | Não contabilizado |
 | Monitor dedicado ainda não comprado                   | Não contabilizado |
@@ -79,6 +80,6 @@ O gabinete, a extensão elétrica e os dois extensores de conexão/áudio fazem 
 
 | Componente | Capacidade | Estado | Custo |
 | --- | --- | --- | --- |
-| microSD (slot do celular) | 128 GB nominal | Instalado e validado | Não informado |
+| microSD SanDisk Ultra (slot do celular) | 128 GB nominais; até 120 MB/s anunciados | Instalado e validado | R$ 16,49 |
 
-O total de gastos anteriormente documentado exclui o cartão; preço e marca são desconhecidos. O total não foi recalculado.
+O cartão está incluído no total incremental atual como expansão opcional de armazenamento. O link de compra e o código exato do modelo não foram informados; a velocidade anunciada não foi medida.

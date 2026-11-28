@@ -130,4 +130,4 @@ Component costs are recorded in the [bill of materials](../bom/components.md).
 
 ## Storage expansion — v0.7.0
 
-A nominal 128 GB microSD card was installed in the Galaxy S10+ and recognized by Android (117 GiB reported by df -h). Internal shared storage and the card were integrated into Debian without root. Brand, exact model, filesystem format and cost were not provided; speed and endurance were not benchmarked. See [Software Setup](software.md).
+A SanDisk Ultra microSD card (128 GB nominal capacity, advertised speed up to 120 MB/s, purchase price R$ 16.49) was installed in the Galaxy S10+ and recognized by Android (117 GiB reported by df -h). Internal shared storage and the card were integrated into Debian without root. The exact part number and filesystem format were not recorded; the advertised speed is not a measured result, and actual speed and endurance were not benchmarked. See [Software Setup](software.md).
