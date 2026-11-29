@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+
+import gi
+import cairo
+import subprocess
+from pathlib import Path
+
+gi.require_version("Gtk", "3.0")
+gi.require_foreign("cairo")
+from gi.repository import Gtk, Gdk
+
+BIN = Path.home() / ".local/bin"
+DIM_OPACITY = 0.35
+
+CSS = """
+#power-window { background-color: transparent; }
+#power-panel {
+    background-color: #202020;
+    color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 0;
+    padding: 26px;
+}
+#power-title { color: #ffffff; font-size: 30px; font-weight: 300; }
+#power-subtitle { color: #bcbcbc; font-size: 16px; }
+#power-action {
+    background-image: none;
+    background-color: transparent;
+    color: #ffffff;
+    border: none;
+    border-radius: 0;
+    padding: 16px;
+    box-shadow: none;
+}
+#power-action:hover { background-color: #383838; }
+#power-action:active { background-color: #484848; }
+#action-title { color: #ffffff; font-size: 19px; }
+#action-description { font-size: 15px; color: #bcbcbc; }
+#cancel-button {
+    background-image: none;
+    background-color: #303030;
+    color: #ffffff;
+    font-size: 16px;
+    border: 1px solid #666666;
+    border-radius: 0;
+    padding: 10px 24px;
+}
+#cancel-button:hover { background-color: #484848; }
+"""
+
+
+def apply_theme():
+    provider = Gtk.CssProvider()
+    provider.load_from_data(CSS.encode())
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), provider,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+
+
+def draw_background(widget, context):
+    context.save()
+    context.set_operator(cairo.OPERATOR_SOURCE)
+    context.set_source_rgba(0, 0, 0, DIM_OPACITY)
+    context.paint()
+    context.restore()
+    return False
+
+
+def handle_keypress(widget, event):
+    if event.keyval == Gdk.KEY_Escape:
+        window.destroy()
+        return True
+    return False
+
+
+def execute_action(button, command):
+    try:
+        subprocess.Popen([str(BIN / command)], start_new_session=True)
+    except OSError as error:
+        dialog = Gtk.MessageDialog(
+            transient_for=window, modal=True,
+            message_type=Gtk.MessageType.ERROR,
+            buttons=Gtk.ButtonsType.CLOSE,
+            text="Não foi possível executar a ação."
+        )
+        dialog.format_secondary_text(str(error))
+        dialog.run()
+        dialog.destroy()
+        return
+    window.destroy()
+
+
+def create_action(title, description, icon_name, command):
+    button = Gtk.Button()
+    button.set_name("power-action")
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
+    icon = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.DIALOG)
+    icon.set_pixel_size(32)
+    labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+    name = Gtk.Label(label=title)
+    name.set_name("action-title")
+    name.set_xalign(0)
+    detail = Gtk.Label(label=description)
+    detail.set_name("action-description")
+    detail.set_xalign(0)
+    labels.pack_start(name, False, False, 0)
+    labels.pack_start(detail, False, False, 0)
+    row.pack_start(icon, False, False, 0)
+    row.pack_start(labels, True, True, 0)
+    button.add(row)
+    button.connect("clicked", execute_action, command)
+    button.set_sensitive((BIN / command).is_file())
+    return button
+
+
+apply_theme()
+window = Gtk.Window(title="Energia - LinuDex")
+window.set_name("power-window")
+window.set_position(Gtk.WindowPosition.CENTER)
+window.set_resizable(False)
+window.set_decorated(False)
+window.set_keep_above(True)
+window.set_skip_taskbar_hint(True)
+window.set_skip_pager_hint(True)
+window.connect("destroy", Gtk.main_quit)
+window.connect("key-press-event", handle_keypress)
+
+screen = window.get_screen()
+visual = screen.get_rgba_visual()
+composited = visual is not None and screen.is_composited()
+
+if composited:
+    window.set_visual(visual)
+    window.set_app_paintable(True)
+    window.connect("draw", draw_background)
+    window.fullscreen()
+else:
+    window.set_default_size(480, 350)
+
+container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+container.set_name("power-panel")
+container.set_size_request(480, -1)
+container.set_halign(Gtk.Align.CENTER)
+container.set_valign(Gtk.Align.CENTER)
+title = Gtk.Label(label="Energia")
+title.set_name("power-title")
+title.set_xalign(0)
+subtitle = Gtk.Label(label="Escolha o que deseja fazer.")
+subtitle.set_name("power-subtitle")
+subtitle.set_xalign(0)
+container.pack_start(title, False, False, 0)
+container.pack_start(subtitle, False, False, 0)
+container.pack_start(Gtk.Separator(), False, False, 4)
+container.pack_start(create_action(
+    "Reiniciar", "Reiniciar o ambiente LinuDex.",
+    "system-reboot-symbolic", "linudex-restart"
+), False, False, 0)
+container.pack_start(create_action(
+    "Desligar", "Encerrar o LinuDex e retornar ao DeX.",
+    "system-shutdown-symbolic", "linudex-shutdown"
+), False, False, 0)
+container.pack_start(Gtk.Separator(), False, False, 4)
+cancel = Gtk.Button(label="Cancelar")
+cancel.set_name("cancel-button")
+cancel.set_halign(Gtk.Align.END)
+cancel.connect("clicked", lambda *_: window.destroy())
+container.pack_start(cancel, False, False, 0)
+window.add(container)
+window.show_all()
+cancel.grab_focus()
+Gtk.main()
