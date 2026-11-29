@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+SPLASH="$HOME/.local/bin/linudex-splash"
+LOG_FILE="$XDG_RUNTIME_DIR/linudex-splash.log"
+
+if [ -x "$SPLASH" ]; then
+    "$SPLASH" > "$LOG_FILE" 2>&1 &
+fi
+
+exec xfce4-session

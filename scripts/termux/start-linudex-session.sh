@@ -202,5 +202,8 @@ proot-distro login "$DISTRO_NAME" \
 		chmod 700 "$XDG_RUNTIME_DIR"
 		unset LC_ALL LC_CTYPE
 		export LANG=pt_BR.UTF-8		
-		exec dbus-launch --exit-with-session xfce4-session
+		if [ -x "$HOME/.local/bin/linudex-desktop-start" ]; then
+            exec dbus-launch --exit-with-session "$HOME/.local/bin/linudex-desktop-start"
+        fi
+        exec dbus-launch --exit-with-session xfce4-session
 	'
