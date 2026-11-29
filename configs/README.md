@@ -160,3 +160,10 @@ Linudex should remain functional without them, and installation scripts should n
 - Keep Whisker Log Out mapped to the Power Menu. Its Lock action invokes the definitive Lock Screen.
 - Tab returns from authentication to the clock screen; physical Escape may be intercepted by DeX. Native Android shortcuts and access remain outside the X11 lock's authority.
 - The optional `~/.config/linudex/disable-startup-lock` marker bypasses automatic locking on the next startup for recovery. Remove it after recovery.
+
+## Event logging — v0.9.0
+
+- Copy `termux/sdcard.path.example` to `~/.linudex/sdcard.path` in native Termux and replace the placeholder with the real Android volume path. No file is required for internal-only storage. A nonempty `LINUDEX_SDCARD_PATH` overrides the file for the selector.
+- Preferred log destination: `<microSD>/LinuDex/logs/`; fallback: `~/.linudex/logs/`. Locks remain in `~/.linudex/run/logs/`.
+- Default rotation threshold: 2097152 bytes, retaining three previous generations. `LINUDEX_LOG_MAX_BYTES` can override the threshold for testing.
+- The selector's configuration is independent of the existing Debian microSD bind; preserve the working bind configuration. Shared Android storage does not enforce private Unix file permissions like Termux internal storage. Never publish private logs or credentials. See [Scripts](../scripts/README.md).

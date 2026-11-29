@@ -160,3 +160,10 @@ O Linudex deve continuar funcionando sem elas, e os scripts de instalação não
 - Mantenha o comando Sair do Whisker associado ao Power Menu. A ação Lock aciona a tela de bloqueio definitiva.
 - Tab retorna da autenticação para o relógio; a tecla Esc física pode ser interceptada pelo DeX. Atalhos e acesso nativo ao Android permanecem fora da autoridade do bloqueio X11.
 - O marcador opcional `~/.config/linudex/disable-startup-lock` desativa o bloqueio automático na próxima inicialização para recuperação. Remova-o após recuperar a sessão.
+
+## Logs de eventos — v0.9.0
+
+- Copie `termux/sdcard.path.example` para `~/.linudex/sdcard.path` no Termux nativo e substitua o exemplo pelo caminho real do volume Android. O arquivo é dispensável para armazenamento exclusivamente interno. A variável `LINUDEX_SDCARD_PATH`, quando não vazia, tem precedência para o seletor.
+- Destino preferencial: `<microSD>/LinuDex/logs/`; fallback: `~/.linudex/logs/`. Bloqueios permanecem em `~/.linudex/run/logs/`.
+- Limiar padrão de rotação: 2097152 bytes, mantendo três gerações anteriores. `LINUDEX_LOG_MAX_BYTES` pode alterar o limiar para testes.
+- A configuração do seletor é independente do bind existente do microSD no Debian; preserve o bind funcional. O armazenamento compartilhado Android não aplica permissões Unix privadas como o armazenamento interno Termux. Nunca publique logs privados ou credenciais. Consulte [Scripts](../scripts/README.pt.md).
