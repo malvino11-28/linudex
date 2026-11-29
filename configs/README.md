@@ -167,3 +167,12 @@ Linudex should remain functional without them, and installation scripts should n
 - Preferred log destination: `<microSD>/LinuDex/logs/`; fallback: `~/.linudex/logs/`. Locks remain in `~/.linudex/run/logs/`.
 - Default rotation threshold: 2097152 bytes, retaining three previous generations. `LINUDEX_LOG_MAX_BYTES` can override the threshold for testing.
 - The selector's configuration is independent of the existing Debian microSD bind; preserve the working bind configuration. Shared Android storage does not enforce private Unix file permissions like Termux internal storage. Never publish private logs or credentials. See [Scripts](../scripts/README.md).
+
+## Configuration backup and diagnostics — v0.9.0
+
+- Install the scripts in `~/.linudex/bin/` in native Termux and create symlinks in `$PREFIX/bin/`: `linudex-backup` → `linudex-backup.sh`, `linudex-diagnostics` → `linudex-diagnostics.sh` (absolute target paths). See [Scripts](../scripts/README.md).
+- Backups are always in private internal Termux storage: `~/.linudex/backups/termux/` and `~/.linudex/backups/debian/`. The storage selector's backups option is not used by the final utility. Each timestamp identifies a matching pair of encrypted archives and SHA-256 files.
+- The Termux selection includes existing .bashrc, .termux, .shortcuts, .linudex/bin, .linudex/sdcard.path and the start/stop/session/GPU scripts listed in the utility.
+- The Debian selection includes shell profiles, XFCE, GTK, Thunar, autostart, LinuDex configuration, menus, MIME/user-directory settings, local executables, LinuDex libraries, launchers, icons and default LX wallpaper when present. The lock credential is included inside the encrypted archive; the startup-lock bypass marker is excluded. Personal wallpaper collection, general documents, games, distro packages, runtime locks and central logs are outside the selection.
+- Diagnostics uses the same card configuration as the storage selector but checks readability/traversal only. The legacy Debian Backup indicator detects full PRoot backup processes, not the new utility.
+- Keep the backup password outside the archive and retain encrypted off-device copies on verified storage. Never commit archives, checksums, credential files or private configuration contents. See [Software setup](../docs/software.md).

@@ -167,3 +167,12 @@ O Linudex deve continuar funcionando sem elas, e os scripts de instalação não
 - Destino preferencial: `<microSD>/LinuDex/logs/`; fallback: `~/.linudex/logs/`. Bloqueios permanecem em `~/.linudex/run/logs/`.
 - Limiar padrão de rotação: 2097152 bytes, mantendo três gerações anteriores. `LINUDEX_LOG_MAX_BYTES` pode alterar o limiar para testes.
 - A configuração do seletor é independente do bind existente do microSD no Debian; preserve o bind funcional. O armazenamento compartilhado Android não aplica permissões Unix privadas como o armazenamento interno Termux. Nunca publique logs privados ou credenciais. Consulte [Scripts](../scripts/README.pt.md).
+
+## Backup de configurações e diagnóstico — v0.9.0
+
+- Instale os scripts em `~/.linudex/bin/` no Termux nativo e crie links simbólicos em `$PREFIX/bin/`: `linudex-backup` → `linudex-backup.sh`, `linudex-diagnostics` → `linudex-diagnostics.sh` (destinos absolutos). Consulte [Scripts](../scripts/README.pt.md).
+- Os backups ficam sempre no armazenamento interno privado do Termux: `~/.linudex/backups/termux/` e `~/.linudex/backups/debian/`. A opção backups do seletor de armazenamento não é usada pelo utilitário final. Cada timestamp identifica um par correspondente de arquivos criptografados e arquivos SHA-256.
+- A seleção Termux inclui, quando existentes, .bashrc, .termux, .shortcuts, .linudex/bin, .linudex/sdcard.path e os scripts start/stop/sessão/GPU listados no utilitário.
+- A seleção Debian inclui perfis do shell, XFCE, GTK, Thunar, autostart, configurações LinuDex, menus, MIME/diretórios de usuário, executáveis locais, bibliotecas LinuDex, lançadores, ícones e wallpaper LX padrão, quando existentes. A credencial da tela de bloqueio fica dentro do arquivo criptografado; o marcador de bypass do bloqueio inicial é excluído. Coleção particular de wallpapers, documentos gerais, jogos, pacotes da distro, locks de runtime e logs centrais ficam fora da seleção.
+- O diagnóstico utiliza a mesma configuração de cartão do seletor, mas verifica apenas leitura/travessia. O indicador legado Debian Backup detecta processos de backup integral PRoot, não o novo utilitário.
+- Guarde a senha fora do arquivo e mantenha cópias criptografadas externas em mídia verificada. Nunca publique arquivos de backup, checksums, credenciais ou conteúdo privado de configurações. Consulte [Software](../docs/software.pt.md).
