@@ -85,6 +85,12 @@ Version **v0.8.1** introduces a PAM-independent Lock Screen with a Scrypt creden
 
 The Lock Screen integrates with the Power Menu, XFCE shortcuts and Splash Screen, with startup authentication and native Termux recovery. Input capture is limited to X11 and does not replace Android's native screen lock. See [Software Setup](docs/software.md), [Architecture](docs/architecture.md), [Benchmarks](docs/benchmarks.md) and [Troubleshooting](docs/troubleshooting/troubleshooting-v0.8.1.md).
 
+## v0.9.0 — System Reliability & Recovery
+
+Version **v0.9.0** centralizes structured boot and session logs, with microSD preference, internal fallback, severity levels and rotation at 2 MiB retaining three previous generations. The native Termux command `linudex-backup` creates matching AES-256 encrypted Gzip/TAR configuration archives for Termux and Debian in private internal storage, verifies their integrity and rejects requests while the desktop is active. Selective extraction and representative file comparisons passed; full distro backup and restore remain unsupported after an experimental microSD archive failed integrity validation.
+
+The on-demand `linudex-diagnostics` command reports service presence, card accessibility, core components, backup prerequisites, memory and disk usage. Normal startup, restart, shutdown, duplicate exclusion, active-session backup rejection and Android cold boot were validated on the tested Galaxy S10+. Service presence does not establish service health, and internal backups must be copied to trusted external media to protect against device loss. See [Software Setup](docs/software.md), [Architecture](docs/architecture.md), [Benchmarks](docs/benchmarks.md) and [Troubleshooting](docs/troubleshooting/troubleshooting-v0.9.0.md).
+
 > [!IMPORTANT]
 > This project is developed with the assistance of artificial intelligence (ChatGPT and Codex, by OpenAI), under human direction, testing and review.
 
@@ -108,6 +114,8 @@ This design intentionally keeps Android because it provides mature hardware supp
 The x86-64 compatibility paths use Box64 and an optional graphics bridge in addition to the desktop architecture shown above. Version v0.4.0 adds a physical assembly without replacing the software layers. See [Architecture](docs/architecture.md) for connection, power and airflow diagrams.
 
 ## Current status
+
+The v0.9.0 reliability and recovery milestone completes the planned functional work before v1.0.0. The next milestone focuses on final regression testing, release readiness and critical fixes only. Subsequent v1.0.x releases are reserved for maintenance; a dedicated launcher APK is planned after v1.0.0 (tentatively v1.1.0). No complete distro restore or microSD reliability guarantee is established.
 
 The daily-driver environment established in v0.2.1 remains the stable base. Version v0.3.0 adds an experimental x86/x86-64 compatibility layer without changing the normal automatic desktop startup. Its gaming results are limited and documented, not presented as general playability.
 
@@ -149,7 +157,16 @@ linudex/
 │       ├── troubleshooting-v0.2.0.md
 │       ├── troubleshooting-v0.2.1.md
 │       ├── troubleshooting-v0.3.0.md
-│       └── troubleshooting-v0.4.0.md
+│       ├── troubleshooting-v0.4.0.md
+│       ├── troubleshooting-v0.5.0.md
+│       ├── troubleshooting-v0.5.1.md
+│       ├── troubleshooting-v0.5.2.md
+│       ├── troubleshooting-v0.6.0.md
+│       ├── troubleshooting-v0.6.1.md
+│       ├── troubleshooting-v0.7.0.md
+│       ├── troubleshooting-v0.8.0.md
+│       ├── troubleshooting-v0.8.1.md
+│       └── troubleshooting-v0.9.0.md
 ├── images/
 │   ├── benchmarks/
 │   ├── build/

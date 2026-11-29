@@ -85,6 +85,12 @@ A versão **v0.8.1** introduz uma tela de bloqueio independente do PAM, com cred
 
 O bloqueio integra-se ao Power Menu, aos atalhos XFCE e à Splash Screen, com autenticação inicial e recuperação pelo Termux nativo. A captura de entrada é limitada ao X11 e não substitui o bloqueio nativo do Android. Consulte [Software](docs/software.pt.md), [Arquitetura](docs/architecture.pt.md), [Benchmarks](docs/benchmarks.pt.md) e [Troubleshooting](docs/troubleshooting/troubleshooting-v0.8.1.pt.md).
 
+## v0.9.0 — System Reliability & Recovery
+
+A versão **v0.9.0** centraliza logs estruturados de boot e sessão, com preferência pelo microSD, fallback interno, níveis de severidade e rotação a partir de 2 MiB mantendo três gerações anteriores. O comando `linudex-backup` no Termux nativo cria pares de arquivos de configurações do Termux e Debian em TAR/Gzip criptografados com AES-256 no armazenamento interno privado, verifica sua integridade e rejeita solicitações com o desktop ativo. A extração seletiva e comparação de arquivos representativos foram aprovadas; backup e restauração integrais da distro permanecem sem suporte após falha de integridade de um arquivo experimental no microSD.
+
+O comando sob demanda `linudex-diagnostics` informa presença de serviços, acessibilidade do cartão, componentes centrais, dependências de backup, memória e espaço em disco. Inicialização normal, reinício, desligamento, exclusão de duplicidade, bloqueio de backup com sessão ativa e cold boot Android foram validados no Galaxy S10+ testado. Presença de serviços não comprova sua saúde, e backups internos devem ser copiados para mídia externa confiável para proteger contra perda do aparelho. Consulte [Software](docs/software.pt.md), [Arquitetura](docs/architecture.pt.md), [Benchmarks](docs/benchmarks.pt.md) e [Troubleshooting](docs/troubleshooting/troubleshooting-v0.9.0.pt.md).
+
 > [!IMPORTANT]
 > Este projeto é desenvolvido com o auxílio de inteligência artificial (ChatGPT e Codex, da OpenAI), sob direção, testes e revisão humana.
 
@@ -108,6 +114,8 @@ Esse desenho mantém o Android intencionalmente, pois ele fornece suporte ao har
 Os caminhos de compatibilidade x86-64 utilizam Box64 e uma ponte gráfica opcional, além da arquitetura desktop apresentada acima. A v0.4.0 adiciona uma organização física para os componentes sem substituir a pilha de software. Consulte [Arquitetura](docs/architecture.pt.md) para os diagramas de conexões, alimentação e fluxo de ar.
 
 ## Estado atual
+
+A etapa de confiabilidade e recuperação v0.9.0 conclui o trabalho funcional planejado antes da v1.0.0. A próxima etapa concentra-se em testes finais de regressão, preparação do lançamento e correções críticas. As versões v1.0.x ficam reservadas à manutenção; um APK próprio de inicialização está planejado para depois da v1.0.0 (provisoriamente v1.1.0). Não há validação de restauração integral da distro nem garantia de confiabilidade do microSD.
 
 O ambiente para uso diário estabelecido na v0.2.1 permanece como base estável. A v0.3.0 acrescenta uma camada experimental de compatibilidade x86/x86-64; seus resultados de jogos são limitados e estão documentados, sem promessa de desempenho adequado.
 
@@ -149,7 +157,16 @@ linudex/
 │       ├── troubleshooting-v0.2.0.md
 │       ├── troubleshooting-v0.2.1.md
 │       ├── troubleshooting-v0.3.0.md
-│       └── troubleshooting-v0.4.0.md
+│       ├── troubleshooting-v0.4.0.md
+│       ├── troubleshooting-v0.5.0.md
+│       ├── troubleshooting-v0.5.1.md
+│       ├── troubleshooting-v0.5.2.md
+│       ├── troubleshooting-v0.6.0.md
+│       ├── troubleshooting-v0.6.1.md
+│       ├── troubleshooting-v0.7.0.md
+│       ├── troubleshooting-v0.8.0.md
+│       ├── troubleshooting-v0.8.1.md
+│       └── troubleshooting-v0.9.0.md
 ├── images/
 │   ├── benchmarks/
 │   ├── build/
