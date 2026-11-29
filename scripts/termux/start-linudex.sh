@@ -4,7 +4,7 @@ set -euo pipefail
 
 LOCK_DIR="$HOME/.linudex/run"
 LOCK_FILE="$LOCK_DIR/session.lock"
-SESSION_SCRIPT="$HOME/start-linudex-session.sh"
+SESSION_SCRIPT="$HOME/linudex-session-loop.sh"
 
 mkdir -p "$LOCK_DIR"
 

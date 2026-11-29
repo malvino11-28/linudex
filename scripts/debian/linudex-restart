@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+RUN_DIR="/data/data/com.termux/files/home/.linudex/run"
+RESTART_FILE="$RUN_DIR/restart.request"
+
+if [ ! -w "$RUN_DIR" ]; then
+    echo "[Linudex] Error: control directory unavailable."
+    exit 1
+fi
+
+touch "$RESTART_FILE"
+
+if ! xfce4-session-logout --logout; then
+    rm -f "$RESTART_FILE"
+    echo "[Linudex] Error: logout request failed."
+    exit 1
+fi
