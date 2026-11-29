@@ -466,3 +466,39 @@ Os arquivos desktop instalados localmente são `~/.local/share/applications/unti
 No Termux nativo, identifique o volume microSD acessível (o aparelho testado utilizou `/storage/F0E9-334E`). Defina `LINUDEX_SDCARD_PATH` com seu caminho real antes de executar `start-linudex.sh`, inclusive no ambiente do lançador automático, se utilizado. Sem caminho configurado e acessível, a inicialização prossegue sem o bind opcional. O destino é `/mnt/linudex-sd`; no Debian, crie uma única vez `ln -sT /mnt/linudex-sd ~/SDStorage`. Não torne gravável o diretório subjacente quando estiver sem bind. O aparelho testado usou caminho fixo; a variável de ambiente é uma adaptação reutilizável do repositório, ainda não testada separadamente no aparelho.
 
 O helper opcional `debian/linudex-folder-thumbnailer` deve ficar em `~/.local/bin/linudex-folder-thumbnailer`, com permissão de execução. Instale ImageMagick, forneça PNGs locais devidamente licenciados chamados `android-storage.png` e `sd-storage.png` em `~/.local/share/linudex/icons/` e registre o thumbnailer conforme [Configurações](../configs/README.pt.md). O helper seleciona imagens somente para os dois armazenamentos, sem alterar seu conteúdo. Nenhum ícone de terceiros é distribuído. Veja [Software](../docs/software.pt.md) para migração, validação e reversão.
+
+## Ciclo de vida e experiência desktop — v0.8.0
+
+| Script | Ambiente | Função |
+| --- | --- | --- |
+| `termux/start-linudex.sh` | Termux | Bloqueio exclusivo flock |
+| `termux/linudex-session-loop.sh` | Termux | Controlador de reinicialização |
+| `termux/start-linudex-session.sh` | Termux | Inicialização e cleanup centralizado |
+| `termux/stop-linudex.sh` | Termux | Encerramento controlado |
+| `termux/start-linux-gpu.sh` / `stop-linux-gpu.sh` | Termux | Servidor VirGL com PID gerenciado |
+| `debian/linudex-quickmenu` / `linudex-quickmenu-service` / `linudex-quickmenu-legacy` | Debian | Lançador D-Bus, serviço e fallback |
+| `debian/linudex-go-dex` | Debian | Retorna ao HOME Samsung |
+| `debian/linudex-restart` / `linudex-shutdown` | Debian | Controle da sessão Linux |
+| `debian/linudex-power-menu` | Debian | Menu GTK3 em português |
+| `debian/linudex-desktop-start` / `linudex-splash` | Debian | Inicialização gráfica e splash |
+
+No host, instale util-linux e os scripts de ciclo de vida no HOME:
+```bash
+for script in start-linudex.sh linudex-session-loop.sh start-linudex-session.sh stop-linudex.sh start-linux-gpu.sh stop-linux-gpu.sh; do
+    install -m 755 "scripts/termux/$script" "$HOME/$script"
+done
+mkdir -p ~/.termux/boot
+install -m 755 scripts/termux/boot/20-start-linudex ~/.termux/boot/20-start-linudex
+```
+
+No Debian, a partir de uma cópia acessível do repositório:
+```bash
+sudo apt install python3-gi gir1.2-gtk-3.0 python3-cairo python3-gi-cairo libglib2.0-bin x11-utils
+mkdir -p ~/.local/bin ~/.config/autostart
+for script in linudex-quickmenu linudex-quickmenu-service linudex-quickmenu-legacy linudex-go-dex linudex-restart linudex-shutdown linudex-power-menu linudex-desktop-start linudex-splash; do
+    install -m 755 "scripts/debian/$script" "$HOME/.local/bin/$script"
+done
+install -m 644 configs/debian/autostart/linudex-quickmenu.desktop ~/.config/autostart/
+```
+
+Adapte o usuário no Exec do autostart se necessário. Preserve a logo LX no caminho ~/share/icons/linudex/lx.png, o CSS anterior do QuickMenu, o monitor Android e o bind opcional do cartão. Habilite o compositor XFWM para os efeitos visuais. Reinicie a sessão para ativar o serviço. Configure o Whisker conforme o guia de configurações. O servidor VirGL inicia automaticamente, mas linudex-gpu continua sendo a opção por aplicativo. O stop externo usa SIGTERM; salve os trabalhos. Os scripts de reinicialização e encerramento no Debian usam logout XFCE. O controle não desliga o Android.
