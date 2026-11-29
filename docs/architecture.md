@@ -376,3 +376,24 @@ flowchart TD
 ```
 
 The controller starts another session only when a restart request exists and the previous session returned zero; otherwise it releases the lock. The request file resides in host `~/.linudex/run/`, accessible through the shared Termux path in Debian. The VirGL PID is checked before termination. QuickMenu lives only within the graphical session; the splash closes on desktop detection or timeout. The power menu does not control physical Android power. Returning to DeX uses Samsung's HOME activity without destroying the X11 activity.
+
+## Independent Lock Screen — v0.8.1
+
+```text
+Termux session controller
+  └─ Debian / D-Bus / linudex-desktop-start
+       ├─ xfce4-session
+       └─ linudex-splash --startup-lock
+            └─ linudex-lockscreen
+                 ├─ lock_auth.py → ~/.config/linudex/lockscreen.json
+                 ├─ lock_wallpaper.py → ~/share/wallpapers/lockscreen/
+                 └─ GTK3 / Cairo / GDK seat grab
+```
+
+The splash retains its 11-second minimum and 800 ms fade. When desktop readiness is detected (or the existing 20-second readiness deadline expires), it launches the Lock Screen and passes an anonymous pipe descriptor. The child raises its window and sends a byte after successful GDK input capture. The splash waits up to 15 seconds for confirmation before fading. Its worker waits for authentication; a failed child or missing readiness confirmation triggers an XFCE logout request. The recovery marker bypasses this handoff on the next startup.
+
+The credential uses Scrypt (N=32768, r=8, p=3, 32-byte salt and digest, 64 MiB configured maxmem), constant-time digest comparison and an atomic replacement on password changes. Verification runs on a worker thread; GTK updates return via GLib.idle_add. The first two failures have no delay; subsequent delays are 2, 4, 8, 16 and at most 30 seconds, using a monotonic clock. State is in memory only.
+
+The wallpaper loader limits the longest dimension to 1920 pixels, uses proportional cover rendering, and precomputes the blurred image at up to 480 pixels. The default LX wallpaper is a fallback, not a random candidate. The interface uses a 230 ms Smoothstep transition, blur radius 3 and 35% authentication dimming. An exclusive fcntl.flock prevents parallel instances (exit 75).
+
+This is not a privileged security boundary. X11 clients and PRoot/Termux share an environment without Android-level isolation. The user can stop processes, change credentials or disable startup locking through native Termux; Android shortcuts may bypass X11 input capture. Capture loss triggers retries, and exhausted retries close the lock with an error. Startup logout is best effort, not a guarantee against desktop exposure. Android's own screen lock remains the primary device protection.

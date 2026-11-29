@@ -376,3 +376,24 @@ flowchart TD
 ```
 
 O retorno ao controlador inicia outra sessão somente quando existe solicitação de reinicialização e a sessão anterior retornou zero; caso contrário, libera o bloqueio. O arquivo de solicitação fica em `~/.linudex/run/` no host, acessível pelo Debian no caminho compartilhado do Termux. O PID do VirGL é validado antes do encerramento. O QuickMenu reside apenas durante a sessão gráfica e a splash termina após detecção do desktop ou timeout. O menu de energia não controla o Android físico. O retorno ao DeX usa a atividade HOME da Samsung, sem destruir a atividade X11.
+
+## Tela de bloqueio independente — v0.8.1
+
+```text
+Controlador de sessão Termux
+  └─ Debian / D-Bus / linudex-desktop-start
+       ├─ xfce4-session
+       └─ linudex-splash --startup-lock
+            └─ linudex-lockscreen
+                 ├─ lock_auth.py → ~/.config/linudex/lockscreen.json
+                 ├─ lock_wallpaper.py → ~/share/wallpapers/lockscreen/
+                 └─ GTK3 / Cairo / captura GDK Seat
+```
+
+A splash mantém o mínimo de 11 segundos e fade de 800 ms. Quando detecta o desktop (ou atinge o limite existente de 20 segundos), inicia o Lock Screen e passa um descritor de pipe anônimo. O filho eleva a janela e envia um byte após capturar a entrada pelo GDK. A splash aguarda até 15 segundos pela confirmação antes do fade. Sua thread aguarda a autenticação; falha do filho ou ausência de confirmação dispara uma solicitação de logout do XFCE. O marcador de recuperação desativa essa transição na próxima inicialização.
+
+A credencial utiliza Scrypt (N=32768, r=8, p=3, salt e hash de 32 bytes, maxmem configurado de 64 MiB), comparação de hash em tempo constante e substituição atômica nas alterações. A verificação roda em uma thread secundária; GLib.idle_add devolve atualizações ao GTK. As duas primeiras falhas não têm espera; as seguintes impõem 2, 4, 8, 16 e no máximo 30 segundos, com relógio monotônico. O estado fica apenas em memória.
+
+O carregador limita a maior dimensão a 1920 pixels, renderiza proporcionalmente em cover e pré-calcula o desfoque em até 480 pixels. O wallpaper LX padrão é fallback, não candidato aleatório. A interface usa transição Smoothstep de 230 ms, raio de desfoque 3 e escurecimento de 35% na autenticação. Um fcntl.flock exclusivo impede instâncias simultâneas (código 75).
+
+Não é uma barreira de segurança privilegiada. Clientes X11 e PRoot/Termux compartilham um ambiente sem isolamento equivalente ao Android. O usuário pode encerrar processos, modificar credenciais ou desativar o bloqueio inicial pelo Termux nativo; atalhos Android podem contornar a captura X11. A perda de captura dispara novas tentativas e, se esgotadas, encerra o bloqueio com erro. O logout inicial é uma tentativa de recuperação, sem garantia contra exposição do desktop. O bloqueio nativo Android permanece a proteção principal.

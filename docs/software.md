@@ -489,3 +489,37 @@ Install `python3-gi`, `gir1.2-gtk-3.0`, `python3-cairo`, `python3-gi-cairo` and 
 ### Limitations
 
 A custom launcher APK, custom lock screen and rotating wallpapers were deferred. Native XFCE locking encountered PAM authentication failure without sudo; PAM configuration and system permissions were not changed. Tested custom shortcuts and Android power menus did not work on the DeX monitor. Physical shutdown is not integrated. See [Troubleshooting](troubleshooting/troubleshooting-v0.8.0.md).
+
+## Lock Screen & Authentication — v0.8.1
+
+Install the updated modules and helpers as described in [Scripts](../scripts/README.md#lock-screen-and-authentication--v081). Pillow is the additional dependency (`python3-pil`); GTK3, Cairo and GdkPixbuf are already used by the desktop. Disable native XFCE Screensaver autostart if present. No PAM, sudoers or Android credential changes are required.
+
+Before replacing the desktop starter, configure and test the independent password:
+
+```bash
+python3 ~/.local/lib/linudex/lock_auth.py --setup
+python3 ~/.local/lib/linudex/lock_auth.py --test
+timeout -k 5s 190s linudex-lockscreen --test-lock
+```
+
+For an existing credential, skip setup. Use a distinct password of at least six characters (a longer unique password is recommended). The JSON file has mode 600; it must never be committed. `--change` requires the current password. `--reset` replaces the credential and is intended for a native Termux recovery login without DISPLAY/WAYLAND_DISPLAY.
+
+Put licensed photographs in `~/share/wallpapers/lockscreen/`; keep `lx-wpp.png` in the parent wallpaper directory. Empty collections use the default; an unreadable selected image falls back to the default or a solid background. The last selection is cached to avoid consecutive repeats where possible. Original files are not modified.
+
+After validating the standalone lock, install the updated power menu, splash and desktop starter. Lock manually with the Power Menu or Super+L (Ctrl+Alt+L alternative). Click or press a key to show authentication; Tab returns to the clock. Escape is intercepted by DeX on the tested setup. Successful authentication preserves open applications during a manual lock.
+
+Startup authentication is enabled by default once the updated starter is installed. If recovery is necessary, save work if possible, stop LinuDex from native Termux, enter the distro and create the marker:
+```bash
+# Native Termux
+~/stop-linudex.sh
+proot-distro login linudex --user linudex
+# Inside Debian without DISPLAY
+touch ~/.config/linudex/disable-startup-lock
+# Optional password reset:
+python3 ~/.local/lib/linudex/lock_auth.py --reset
+exit
+# Native Termux
+~/start-linudex.sh
+```
+
+Remove the marker inside Debian after recovery to re-enable startup authentication. Consult `/tmp/runtime-linudex/linudex-splash.log` for handoff diagnostics. For a missing credential, configure it using --setup before re-enabling. This lock is limited to ordinary interaction with the X11 session; native Android lock remains necessary. See [Troubleshooting v0.8.1](troubleshooting/troubleshooting-v0.8.1.md).
