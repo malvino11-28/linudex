@@ -578,3 +578,17 @@ linudex-backup
 ```
 
 Informe e confirme a senha. Ambos os arquivos usam Gzip e GPG AES-256; verificações de descriptografia/TAR e SHA-256 precedem a publicação a partir de diretório temporário. O destino é exclusivamente `~/.linudex/backups/{termux,debian}/`, nunca o cartão; os eventos ficam em `recovery.log`. Copie os pares criptografados e checksums para armazenamento externo confiável e guarde a senha separadamente. Não é backup integral da distro. Veja [Software](../docs/software.pt.md) para restauração seletiva.
+
+## Diagnóstico do sistema — v0.9.0
+
+`termux/linudex-diagnostics.sh` informa presença de serviços, acessibilidade do cartão configurado, componentes executáveis, dependências de backup, presença do processo experimental de backup completo PRoot, RAM/swap e espaço em disco. Instale a partir da raiz do repositório:
+
+```bash
+mkdir -p ~/.linudex/bin
+install -m 700 scripts/termux/linudex-diagnostics.sh ~/.linudex/bin/
+bash -n ~/.linudex/bin/linudex-diagnostics.sh
+ln -s "$HOME/.linudex/bin/linudex-diagnostics.sh" "$PREFIX/bin/linudex-diagnostics"
+linudex-diagnostics
+```
+
+Execute no Termux nativo com o desktop encerrado ou em uma segunda sessão Termux com o desktop ativo. `LINUDEX_SDCARD_PATH=/storage/0000-0000 linudex-diagnostics` simula ausência. STOPPED é normal com desktop inativo; a linha Debian Backup detecta apenas `proot-distro backup`, não o utilitário de configurações. AVAILABLE para o cartão indica acessibilidade, não teste de escrita ou integridade da mídia. O relatório é somente leitura e não garante saúde dos serviços.
