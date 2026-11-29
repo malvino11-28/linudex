@@ -19,6 +19,7 @@ Este diretório reúne os registros de solução de problemas do Linudex, organi
 | v0.6.0 — Desempenho e manutenção do sistema | [Problemas da v0.6.0](troubleshooting-v0.6.0.pt.md) | Tentativas e socket do Termux:X11, erro BadMatch do glxinfo, desempenho de arquivos no PRoot |
 | v0.6.1 — Jogos Android e integração XFCE | [Problemas da v0.6.1](troubleshooting-v0.6.1.pt.md) | Intents Android, Winlator/Lovers (Gladio, DXVK, WineD3D), BOTW, LASRecomp e Game Booster |
 | v0.7.0 — Storage Integration | [Problemas da v0.7.0](troubleshooting-v0.7.0.pt.md) | Bind do microSD, identificador incorreto, miniaturas e segurança da migração |
+- [v0.8.0 — Desktop Experience & Lifecycle Integration](troubleshooting-v0.8.0.pt.md)
 
 ## Documentação relacionada
 
