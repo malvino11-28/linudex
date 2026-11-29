@@ -527,3 +527,38 @@ install -m 644 configs/debian/autostart/linudex-quickmenu.desktop ~/.config/auto
 ```
 
 Adjust the autostart Exec user path if needed. Retain the LX logo at ~/share/icons/linudex/lx.png, previous QuickMenu CSS, Android monitor and optional microSD bind. Enable XFWM compositing for visual effects. Restart the session to activate the service. Configure Whisker as described in the configuration guide. VirGL starts automatically, but linudex-gpu remains opt-in per application. External stop uses SIGTERM; save work first. Debian restart and shutdown use XFCE logout and do not power off Android.
+
+## Lock Screen and authentication — v0.8.1
+
+| Script | Purpose |
+| --- | --- |
+| `debian/lib/lock_auth.py` | Independent Scrypt credential and attempt limiter |
+| `debian/lib/lock_wallpaper.py` | Random local wallpaper selection and fallback |
+| `debian/linudex-lockscreen` | GTK3/Cairo lock screen and input grab |
+| `debian/linudex-power-menu` | Lock, restart and shutdown actions |
+| `debian/linudex-splash` / `linudex-desktop-start` | Startup handoff after input capture |
+
+Run inside Debian as the desktop user, from the repository root:
+
+```bash
+sudo apt install python3-pil
+mkdir -p ~/.local/lib/linudex ~/.local/bin ~/share/wallpapers/lockscreen
+mkdir -p -m 700 ~/.config/linudex
+install -m 644 scripts/debian/lib/*.py ~/.local/lib/linudex/
+install -m 755 scripts/debian/linudex-lockscreen ~/.local/bin/
+python3 ~/.local/lib/linudex/lock_auth.py --setup
+python3 ~/.local/lib/linudex/lock_auth.py --test
+linudex-lockscreen --test-lock
+```
+
+If a credential already exists, use `--test` instead of `--setup`. Save work before testing. Only after validating authentication and input capture, install the new power menu, splash and desktop starter:
+
+```bash
+for script in linudex-power-menu linudex-splash linudex-desktop-start; do
+    install -m 755 "scripts/debian/$script" "$HOME/.local/bin/$script"
+done
+```
+
+The updated starter requires a configured credential unless the user creates `~/.config/linudex/disable-startup-lock`. Recovery: stop the session from native Termux, log into Debian without DISPLAY, use `lock_auth.py --reset` or create the disable marker; remove the marker to re-enable startup authentication. The DISPLAY check only discourages accidental use, not unauthorized access. See [Software Setup](../docs/software.md). Never publish the credential file, cache, backups or private wallpaper collection.
+
+Normal execution (or `--lock`) has no timeout; `--preview`, `--test-auth` and `--test-lock` retain the 180-second development timeout. Exit 0 indicates successful authentication in definitive mode; 75 means duplicate instance. A failed input grab exits nonzero. The startup splash waits for a pipe notification before fading and requests logout if the lock fails. This is an X11 session convenience lock, not Android-level security.

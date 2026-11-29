@@ -1,0 +1,539 @@
+#!/usr/bin/env python3
+import sys
+import os
+import fcntl
+import threading
+import gi
+import cairo
+from pathlib import Path
+from datetime import datetime
+
+gi.require_version("Gtk", "3.0")
+gi.require_foreign("cairo")
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
+
+sys.path.insert(0, str(Path.home() / ".local/lib/linudex"))
+from lock_wallpaper import select_wallpaper, DEFAULT_WALLPAPER
+from lock_auth import AttemptLimiter, CONFIG_FILE
+
+CLOCK_SIZE = 120
+DATE_SIZE = 36
+MARGIN_LEFT = 80
+MARGIN_BOTTOM = 65
+GRADIENT_OPACITY = 0.60
+GRADIENT_START = 0.45
+PREVIEW_TIMEOUT = 180
+AUTH_DIM_OPACITY = 0.35
+AVATAR_SIZE = 150
+AVATAR_ICON_SIZE = 90
+USERNAME = "LinuDex"
+PASSWORD_WIDTH = 300
+PASSWORD_HEIGHT = 44
+BLUR_RADIUS = 3
+BLUR_MAX_SIZE = 480
+MAX_WALLPAPER_DIMENSION = 1920
+TRANSITION_DURATION_MS = 230
+TRANSITION_INTERVAL_MS = 16
+INSTANCE_LOCK_FILE = Path.home() / ".cache/linudex/lockscreen.lock"
+
+arguments = sys.argv[1:]
+if arguments not in ([], ["--lock"], ["--preview"], ["--test-auth"], ["--test-lock"]):
+    print("Options: --lock, --preview, --test-auth, --test-lock")
+    sys.exit(1)
+LOCK_MODE = arguments in ([], ["--lock"])
+LOCK_TEST = "--test-lock" in arguments
+LOCK_ACTIVE = LOCK_MODE or LOCK_TEST
+AUTH_TEST = "--test-auth" in arguments or LOCK_ACTIVE
+exit_status = 1 if LOCK_MODE else 0
+auth_visible = False
+transition_progress = 0.0
+transition_running = False
+auth_busy = False
+countdown_active = False
+limiter = AttemptLimiter()
+input_seat = None
+input_grabbed = False
+grab_attempts = 0
+MAX_GRAB_ATTEMPTS = 20
+GRAB_RETRY_MS = 150
+
+# Preserve the validated Brazilian Portuguese calendar.
+WEEKDAYS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+            "sexta-feira", "sábado", "domingo")
+MONTHS = ("janeiro", "fevereiro", "março", "abril", "maio", "junho",
+          "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
+
+CSS = f"""
+#lockscreen-window {{ background-color: #101010; }}
+#lockscreen-clock {{
+    color: #ffffff; font-family: "Segoe UI", "Carlito", sans-serif;
+    font-size: {CLOCK_SIZE}px; font-weight: 300;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}}
+#lockscreen-date {{
+    color: #ffffff; font-family: "Segoe UI", "Carlito", sans-serif;
+    font-size: {DATE_SIZE}px; font-weight: 300;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}}
+"""
+CSS += """
+#auth-avatar { background-color: rgba(255,255,255,0.20); border-radius: 999px; color: #fff; }
+#auth-username { color: #fff; font-family: "Segoe UI", "Carlito", sans-serif;
+    font-size: 38px; font-weight: 300; text-shadow: 0 2px 5px rgba(0,0,0,0.35); }
+#auth-password { background: rgba(25,25,25,0.75); color: #fff;
+    border: 2px solid rgba(255,255,255,0.65); border-radius: 0;
+    font-size: 18px; padding: 4px 12px; box-shadow: none; caret-color: #fff; }
+#auth-password:focus { border-color: #fff; }
+#auth-submit { background: rgba(255,255,255,0.22); color: #fff;
+    border: 2px solid rgba(255,255,255,0.65); border-radius: 0; padding: 8px; box-shadow: none; }
+#auth-submit:hover { background: rgba(255,255,255,0.40); }
+#auth-status { color: #fff; font-size: 16px; font-weight: 400; }
+#auth-preview-exit { background: transparent; color: #fff; border: none; box-shadow: none; font-size: 14px; }
+#auth-preview-exit:hover { background: rgba(255,255,255,0.15); }
+"""
+
+def log(message):
+    print(f"[LinuDex Lock Screen] {message}", flush=True)
+
+def apply_theme():
+    provider = Gtk.CssProvider()
+    provider.load_from_data(CSS.encode("utf-8"))
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+def load_wallpaper():
+    selected = select_wallpaper()
+    for path in (selected, DEFAULT_WALLPAPER):
+        if path is None or not path.is_file():
+            continue
+        try:
+            image_format, width, height = GdkPixbuf.Pixbuf.get_file_info(str(path))
+            if image_format is None or width <= 0 or height <= 0:
+                raise ValueError("Invalid image.")
+            if max(width, height) > MAX_WALLPAPER_DIMENSION:
+                pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                    str(path), MAX_WALLPAPER_DIMENSION, MAX_WALLPAPER_DIMENSION, True)
+            else:
+                pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(path))
+            pixbuf = pixbuf.apply_embedded_orientation()
+            log(f"Wallpaper: {path.name}")
+            log(f"Original resolution: {width}x{height}")
+            log(f"Loaded resolution: {pixbuf.get_width()}x{pixbuf.get_height()}")
+            return pixbuf
+        except (GLib.Error, OSError, ValueError) as error:
+            log(f"Failed to load image: {error}")
+    log("Wallpaper unavailable. Using solid background.")
+    return None
+
+def create_blurred_wallpaper(pixbuf):
+    if pixbuf is None:
+        return None
+    try:
+        from PIL import Image, ImageFilter
+        width, height = pixbuf.get_width(), pixbuf.get_height()
+        scale = min(1.0, BLUR_MAX_SIZE / max(width, height))
+        new_width = max(1, round(width * scale))
+        new_height = max(1, round(height * scale))
+        small = pixbuf.scale_simple(new_width, new_height, GdkPixbuf.InterpType.BILINEAR)
+        if not small.get_has_alpha():
+            small = small.add_alpha(False, 0, 0, 0)
+        image = Image.frombytes("RGBA", (new_width, new_height), small.get_pixels(),
+                                "raw", "RGBA", small.get_rowstride(), 1)
+        image = image.filter(ImageFilter.GaussianBlur(radius=BLUR_RADIUS))
+        pixels = GLib.Bytes.new(image.tobytes())
+        blurred = GdkPixbuf.Pixbuf.new_from_bytes(
+            pixels, GdkPixbuf.Colorspace.RGB, True, 8, new_width, new_height, new_width * 4)
+        log("Blurred wallpaper prepared.")
+        return blurred
+    except Exception as error:
+        log(f"Failed to blur wallpaper: {error}")
+        return pixbuf
+
+def draw_image(context, pixbuf, width, height, opacity=1.0):
+    if pixbuf is None or opacity <= 0:
+        return
+    image_width, image_height = pixbuf.get_width(), pixbuf.get_height()
+    scale = max(width / image_width, height / image_height)
+    context.save()
+    context.translate((width - image_width * scale) / 2,
+                      (height - image_height * scale) / 2)
+    context.scale(scale, scale)
+    Gdk.cairo_set_source_pixbuf(context, pixbuf, 0, 0)
+    context.paint_with_alpha(opacity)
+    context.restore()
+
+def draw_wallpaper(widget, context):
+    width, height = widget.get_allocated_width(), widget.get_allocated_height()
+    progress = transition_progress
+    context.set_source_rgb(0.063, 0.063, 0.063)
+    context.paint()
+    if progress < 1.0:
+        draw_image(context, wallpaper, width, height)
+    if progress > 0.0:
+        draw_image(context, blurred_wallpaper, width, height, progress)
+    if progress < 1.0:
+        gradient = cairo.LinearGradient(0, height * GRADIENT_START, 0, height)
+        gradient.add_color_stop_rgba(0, 0, 0, 0, 0)
+        gradient.add_color_stop_rgba(1, 0, 0, 0, GRADIENT_OPACITY * (1 - progress))
+        context.set_source(gradient)
+        context.paint()
+    if progress > 0.0:
+        context.set_source_rgba(0, 0, 0, AUTH_DIM_OPACITY * progress)
+        context.paint()
+    return False
+
+def update_clock():
+    now = datetime.now()
+    clock_label.set_text(now.strftime("%H:%M"))
+    date_label.set_text(f"{WEEKDAYS[now.weekday()]}, {now.day} de {MONTHS[now.month - 1]}")
+    return True
+
+def close_preview(*args):
+    release_input()
+    window.destroy()
+    return False
+
+def refresh_auth_controls():
+    global countdown_active
+    if not AUTH_TEST or transition_running or auth_busy or not auth_visible:
+        return True
+    remaining = limiter.remaining_seconds()
+    if remaining > 0:
+        countdown_active = True
+        password_entry.set_sensitive(False)
+        submit_button.set_sensitive(False)
+        status_label.set_text(f"Incorrect password.\nTry again in {remaining} s.")
+    else:
+        password_entry.set_sensitive(True)
+        submit_button.set_sensitive(True)
+        if countdown_active:
+            countdown_active = False
+            status_label.set_text("You may try again.")
+            password_entry.grab_focus()
+    return True
+
+def start_transition(to_auth):
+    global auth_visible, transition_running
+    if transition_running:
+        return
+    transition_running = True
+    auth_visible = to_auth
+    initial = transition_progress
+    target = 1.0 if to_auth else 0.0
+    started_at = GLib.get_monotonic_time()
+    password_entry.set_text("")
+    status_label.set_text("")
+    window.set_focus(None)
+    auth_container.set_sensitive(False)
+    auth_container.set_no_show_all(False)
+    auth_container.set_opacity(initial)
+    clock_container.set_opacity(1.0 - initial)
+    auth_container.show_all()
+    clock_container.show_all()
+
+    def animate():
+        global transition_progress, transition_running
+        elapsed_ms = (GLib.get_monotonic_time() - started_at) / 1000
+        t = min(elapsed_ms / TRANSITION_DURATION_MS, 1.0)
+        eased = t * t * (3 - 2 * t)
+        transition_progress = initial + (target - initial) * eased
+        clock_container.set_opacity(1.0 - transition_progress)
+        auth_container.set_opacity(transition_progress)
+        background.queue_draw()
+        if t >= 1.0:
+            transition_progress = target
+            transition_running = False
+            if to_auth:
+                clock_container.hide()
+                auth_container.set_sensitive(True)
+                refresh_auth_controls()
+                if not AUTH_TEST or not limiter.is_blocked():
+                    password_entry.grab_focus()
+            else:
+                auth_container.hide()
+                auth_container.set_sensitive(True)
+                window.set_focus(None)
+            return False
+        return True
+
+    GLib.timeout_add(TRANSITION_INTERVAL_MS, animate)
+
+def show_authentication():
+    if not auth_visible and not transition_running:
+        start_transition(True)
+
+def show_lockscreen():
+    if auth_visible and not transition_running:
+        start_transition(False)
+
+def handle_key_press(widget, event):
+    if (event.state & Gdk.ModifierType.CONTROL_MASK
+            and Gdk.keyval_to_lower(event.keyval) == Gdk.KEY_q):
+        if not LOCK_ACTIVE:
+            close_preview()
+        return True
+    if LOCK_ACTIVE:
+        if event.state & Gdk.ModifierType.MOD1_MASK and event.keyval in (Gdk.KEY_Tab, Gdk.KEY_F4):
+            return True
+        if event.keyval in (Gdk.KEY_Super_L, Gdk.KEY_Super_R):
+            return True
+    if transition_running or auth_busy:
+        return True
+    if auth_visible:
+        if event.keyval == Gdk.KEY_Tab:
+            show_lockscreen()
+            return True
+        return False
+    show_authentication()
+    return True
+
+def handle_button_press(widget, event):
+    if transition_running or auth_busy:
+        return True
+    if not auth_visible:
+        show_authentication()
+        return True
+    return False
+
+def finish_authentication(result):
+    global auth_busy, exit_status
+    auth_busy = False
+    if result == "success":
+        exit_status = 0
+        log("Authentication successful.")
+        close_preview()
+        return False
+    elif result == "invalid":
+        status_label.set_text("Incorrect password.")
+    elif result == "error":
+        status_label.set_text("Could not complete authentication.")
+    refresh_auth_controls()
+    if not limiter.is_blocked():
+        password_entry.grab_focus()
+    return False
+
+def authentication_worker(password):
+    try:
+        result = limiter.authenticate(password)
+    except Exception:
+        result = "error"
+    GLib.idle_add(finish_authentication, result)
+
+def submit_password(*args):
+    global auth_busy
+    if transition_running or auth_busy:
+        return
+    if not AUTH_TEST:
+        password_entry.set_text("")
+        status_label.set_text("Preview mode — authentication disabled.")
+        password_entry.grab_focus()
+        return
+    if limiter.is_blocked():
+        refresh_auth_controls()
+        return
+    password = password_entry.get_text()
+    if not password:
+        status_label.set_text("Enter your password.")
+        password_entry.grab_focus()
+        return
+    auth_busy = True
+    password_entry.set_text("")
+    password_entry.set_sensitive(False)
+    submit_button.set_sensitive(False)
+    status_label.set_text("Verifying password...")
+    threading.Thread(target=authentication_worker, args=(password,), daemon=True).start()
+
+def notify_startup_ready():
+    value = os.environ.pop("LINUDEX_LOCK_READY_FD", None)
+    if value is None:
+        return
+    fd = int(value)
+    try:
+        window.get_window().raise_()
+        window.get_display().sync()
+        os.write(fd, b"1")
+        log("Lock Screen ready for transition.")
+    except OSError as error:
+        log(f"Failed to notify splash: {error}")
+    finally:
+        os.close(fd)
+
+def capture_input():
+    global input_seat, input_grabbed, grab_attempts, exit_status
+    if not LOCK_ACTIVE or input_grabbed:
+        return False
+    grab_attempts += 1
+    gdk_window = window.get_window()
+    if gdk_window is not None:
+        input_seat = window.get_display().get_default_seat()
+        try:
+            result = input_seat.grab(gdk_window, Gdk.SeatCapabilities.ALL,
+                                     True, None, None, None, None)
+            if result == Gdk.GrabStatus.SUCCESS:
+                input_grabbed = True
+                grab_attempts = 0
+                log("Keyboard and mouse captured.")
+                notify_startup_ready()
+                return False
+            log(f"Input grab unavailable: {result}")
+        except Exception as error:
+            log(f"Input grab error: {error}")
+    if grab_attempts >= MAX_GRAB_ATTEMPTS:
+        exit_status = 1
+        log("Could not capture input devices.")
+        log("Closing Lock Screen due to input grab failure.")
+        close_preview()
+        return False
+    return True
+
+def release_input():
+    global input_grabbed, input_seat
+    if input_seat is not None and input_grabbed:
+        input_seat.ungrab()
+        log("Keyboard and mouse released.")
+    input_grabbed = False
+    input_seat = None
+
+def handle_grab_broken(widget, event):
+    global grab_attempts
+    if not LOCK_ACTIVE or not input_grabbed:
+        return False
+    log("Input grab interrupted.")
+    release_input()
+    grab_attempts = 0
+    GLib.timeout_add(GRAB_RETRY_MS, capture_input)
+    return False
+
+def handle_delete_event(widget, event):
+    if LOCK_ACTIVE:
+        log("Window close request ignored.")
+        return True
+    return False
+
+def acquire_instance_lock():
+    fd = None
+    try:
+        INSTANCE_LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(INSTANCE_LOCK_FILE, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        if fd is not None:
+            os.close(fd)
+        log("A Lock Screen instance is already running.")
+        sys.exit(75)
+    except OSError as error:
+        if fd is not None:
+            os.close(fd)
+        log(f"Instance lock failed: {error}")
+        sys.exit(1)
+    log("Exclusive instance lock acquired.")
+    return fd
+
+# Initialization
+if AUTH_TEST and not CONFIG_FILE.is_file():
+    log("No credential configured.")
+    log("Run lock_auth.py --setup before locking.")
+    sys.exit(1)
+instance_lock_fd = acquire_instance_lock()
+apply_theme()
+wallpaper = load_wallpaper()
+blurred_wallpaper = create_blurred_wallpaper(wallpaper)
+window = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
+window.set_name("lockscreen-window")
+window.set_title("LinuDex Lock Screen")
+window.set_decorated(False)
+window.set_resizable(False)
+window.set_keep_above(True)
+window.set_skip_taskbar_hint(True)
+window.set_skip_pager_hint(True)
+window.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+window.connect("destroy", Gtk.main_quit)
+window.connect("key-press-event", handle_key_press)
+window.connect("button-press-event", handle_button_press)
+window.connect("grab-broken-event", handle_grab_broken)
+window.connect("delete-event", handle_delete_event)
+overlay = Gtk.Overlay()
+background = Gtk.DrawingArea()
+background.connect("draw", draw_wallpaper)
+overlay.add(background)
+clock_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+clock_container.set_halign(Gtk.Align.START)
+clock_container.set_valign(Gtk.Align.END)
+clock_container.set_margin_start(MARGIN_LEFT)
+clock_container.set_margin_bottom(MARGIN_BOTTOM)
+clock_label = Gtk.Label()
+clock_label.set_name("lockscreen-clock")
+clock_label.set_xalign(0)
+date_label = Gtk.Label()
+date_label.set_name("lockscreen-date")
+date_label.set_xalign(0)
+clock_container.pack_start(clock_label, False, False, 0)
+clock_container.pack_start(date_label, False, False, 0)
+overlay.add_overlay(clock_container)
+overlay.set_overlay_pass_through(clock_container, True)
+auth_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+auth_container.set_halign(Gtk.Align.CENTER)
+auth_container.set_valign(Gtk.Align.CENTER)
+auth_container.set_no_show_all(True)
+avatar_container = Gtk.EventBox()
+avatar_container.set_name("auth-avatar")
+avatar_container.set_size_request(AVATAR_SIZE, AVATAR_SIZE)
+avatar_container.set_halign(Gtk.Align.CENTER)
+avatar_icon = Gtk.Image.new_from_icon_name("avatar-default-symbolic", Gtk.IconSize.DIALOG)
+avatar_icon.set_pixel_size(AVATAR_ICON_SIZE)
+avatar_container.add(avatar_icon)
+auth_container.pack_start(avatar_container, False, False, 0)
+username_label = Gtk.Label(label=USERNAME)
+username_label.set_name("auth-username")
+auth_container.pack_start(username_label, False, False, 0)
+password_container = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+password_container.set_halign(Gtk.Align.CENTER)
+password_entry = Gtk.Entry()
+password_entry.set_name("auth-password")
+password_entry.set_placeholder_text("Password")
+password_entry.set_visibility(False)
+password_entry.set_max_length(0)
+password_entry.set_size_request(PASSWORD_WIDTH, PASSWORD_HEIGHT)
+password_entry.connect("activate", submit_password)
+password_container.pack_start(password_entry, False, False, 0)
+submit_button = Gtk.Button.new_from_icon_name("go-next-symbolic", Gtk.IconSize.BUTTON)
+submit_button.set_name("auth-submit")
+submit_button.set_size_request(PASSWORD_HEIGHT, PASSWORD_HEIGHT)
+submit_button.connect("clicked", submit_password)
+password_container.pack_start(submit_button, False, False, 0)
+auth_container.pack_start(password_container, False, False, 0)
+status_label = Gtk.Label()
+status_label.set_name("auth-status")
+status_label.set_line_wrap(True)
+status_label.set_max_width_chars(44)
+status_label.set_justify(Gtk.Justification.CENTER)
+status_label.set_size_request(-1, 44)
+auth_container.pack_start(status_label, False, False, 0)
+preview_exit_button = Gtk.Button(label="Exit preview")
+preview_exit_button.set_name("auth-preview-exit")
+preview_exit_button.set_halign(Gtk.Align.CENTER)
+preview_exit_button.connect("clicked", close_preview)
+if not LOCK_ACTIVE:
+    auth_container.pack_start(preview_exit_button, False, False, 0)
+overlay.add_overlay(auth_container)
+window.add(overlay)
+update_clock()
+GLib.timeout_add_seconds(1, update_clock)
+GLib.timeout_add(200, refresh_auth_controls)
+window.fullscreen()
+window.show_all()
+window.present()
+if LOCK_ACTIVE:
+    GLib.timeout_add(GRAB_RETRY_MS, capture_input)
+if LOCK_MODE:
+    log("Definitive lock mode.")
+elif LOCK_TEST:
+    log("Lock test mode.")
+elif AUTH_TEST:
+    log("Authentication test mode.")
+else:
+    log("Preview mode.")
+if not LOCK_MODE:
+    GLib.timeout_add_seconds(PREVIEW_TIMEOUT, close_preview)
+Gtk.main()
+sys.exit(exit_status)

@@ -82,7 +82,7 @@ def execute_action(button, command):
             transient_for=window, modal=True,
             message_type=Gtk.MessageType.ERROR,
             buttons=Gtk.ButtonsType.CLOSE,
-            text="Não foi possível executar a ação."
+            text="Could not execute the action."
         )
         dialog.format_secondary_text(str(error))
         dialog.run()
@@ -115,7 +115,7 @@ def create_action(title, description, icon_name, command):
 
 
 apply_theme()
-window = Gtk.Window(title="Energia - LinuDex")
+window = Gtk.Window(title="Power - LinuDex")
 window.set_name("power-window")
 window.set_position(Gtk.WindowPosition.CENTER)
 window.set_resizable(False)
@@ -143,25 +143,29 @@ container.set_name("power-panel")
 container.set_size_request(480, -1)
 container.set_halign(Gtk.Align.CENTER)
 container.set_valign(Gtk.Align.CENTER)
-title = Gtk.Label(label="Energia")
+title = Gtk.Label(label="Power")
 title.set_name("power-title")
 title.set_xalign(0)
-subtitle = Gtk.Label(label="Escolha o que deseja fazer.")
+subtitle = Gtk.Label(label="Choose what you want to do.")
 subtitle.set_name("power-subtitle")
 subtitle.set_xalign(0)
 container.pack_start(title, False, False, 0)
 container.pack_start(subtitle, False, False, 0)
 container.pack_start(Gtk.Separator(), False, False, 4)
 container.pack_start(create_action(
-    "Reiniciar", "Reiniciar o ambiente LinuDex.",
+    "Lock", "Lock the LinuDex session.",
+    "system-lock-screen-symbolic", "linudex-lockscreen"
+), False, False, 0)
+container.pack_start(create_action(
+    "Restart", "Restart the LinuDex environment.",
     "system-reboot-symbolic", "linudex-restart"
 ), False, False, 0)
 container.pack_start(create_action(
-    "Desligar", "Encerrar o LinuDex e retornar ao DeX.",
+    "Shut down", "Close LinuDex and return to DeX.",
     "system-shutdown-symbolic", "linudex-shutdown"
 ), False, False, 0)
 container.pack_start(Gtk.Separator(), False, False, 4)
-cancel = Gtk.Button(label="Cancelar")
+cancel = Gtk.Button(label="Cancel")
 cancel.set_name("cancel-button")
 cancel.set_halign(Gtk.Align.END)
 cancel.connect("clicked", lambda *_: window.destroy())
