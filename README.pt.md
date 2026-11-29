@@ -79,6 +79,9 @@ A versão **v0.7.0** integra um cartão microSD de 128 GB e o armazenamento inte
 
 A versão **v0.8.0** aprimora a experiência desktop e o ciclo de vida do LinuDex. O XFCE utiliza uma única área de trabalho e o QuickMenu passa a operar por um serviço D-Bus com fallback. A inicialização automática foi restaurada, com bloqueio contra sessões duplicadas, gerenciamento automático do servidor VirGL e cleanup centralizado. A aceleração permanece opcional por aplicativo. O retorno ao DeX preserva a sessão X11; o menu de energia em português reinicia ou encerra somente o ambiente Linux. A splash animada LX permanece visível por pelo menos 11 segundos, com fade-out de 800 ms. APK próprio, bloqueio personalizado e controle físico de energia foram adiados. Consulte [Software](docs/software.pt.md), [Arquitetura](docs/architecture.pt.md), [Benchmarks](docs/benchmarks.pt.md) e [Troubleshooting](docs/troubleshooting/troubleshooting-v0.8.0.pt.md).
 
+> [!IMPORTANT]
+> Este projeto é desenvolvido com o auxílio de inteligência artificial (ChatGPT e Codex, da OpenAI), sob direção, testes e revisão humana.
+
 ## Arquitetura
 
 ```text
