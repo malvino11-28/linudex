@@ -523,3 +523,24 @@ exit
 ```
 
 Remove the marker inside Debian after recovery to re-enable startup authentication. Consult `/tmp/runtime-linudex/linudex-splash.log` for handoff diagnostics. For a missing credential, configure it using --setup before re-enabling. This lock is limited to ordinary interaction with the X11 session; native Android lock remains necessary. See [Troubleshooting v0.8.1](troubleshooting/troubleshooting-v0.8.1.md).
+
+## 22. System Reliability & Recovery — v0.9.0
+
+### Centralized event logs
+
+The native Termux storage selector reads `~/.linudex/sdcard.path` or a nonempty `LINUDEX_SDCARD_PATH` override. It creates and probes the destination by writing and deleting a temporary file. Logs prefer `<microSD>/LinuDex/logs/` and fall back to `~/.linudex/logs/`. The selector can also prepare the backups directory; this section does not establish backup or restore validation.
+
+Install the storage and logger utilities before updating the boot and session controllers; see [Scripts](../scripts/README.md) and [Configurations](../configs/README.md). The boot delay remains five seconds after Android reports boot completion. Boot events go to `boot.log`; session lifecycle, duplicate requests, service startup and cleanup events go to `session.log`. Each structured line records local time, INFO/WARN/ERROR, category and message.
+
+```bash
+# Native Termux
+LOG_DIR=$(~/.linudex/bin/linudex-storage.sh logs)
+tail -n 40 "$LOG_DIR/session.log"
+cat "$LOG_DIR/boot.log"
+# If the card was absent or writing failed:
+ls -l ~/.linudex/logs/
+```
+
+Rotation occurs before a write if the current file has reached 2 MiB, retaining .1 through .3. The threshold is not a hard cap. Locks are local to Termux; a failed structured log write does not abort the integrated session scripts. Boot keeps the existing unrotated `~/linudex-boot.log` for raw controller output and fallback; a failure opening that raw redirection can still prevent boot execution. VirGL, monitor, PulseAudio, X11 and splash outputs keep their previous destinations. Raw log preparation is implemented but not integrated into these services. Card removal during active writes is not validated; no automatic migration of historical files is performed. Do not log credentials.
+
+On 29 November 2026 the user reported passing storage selection, simulated absence, logger rotation, severity, concurrent writes, raw preparation, manual boot-script invocation, normal startup, duplicate exclusion, restart and shutdown. The full cold boot regression is pending. See [Troubleshooting](troubleshooting/troubleshooting-v0.9.0.md).

@@ -260,3 +260,21 @@ Measured on the Galaxy S10+ (Exynos 9820), Debian ARM64/PRoot and XFCE, on Novem
 The first wallpaper benchmark showed 168204 KiB RSS with 15.8% cumulative CPU after ten seconds. The second showed 388248 KiB and 19.3% cumulative CPU. Neither top run yielded per-process samples; these percentages are not idle CPU measurements. The final test used differences in /proc/PID/stat CPU ticks over five-second intervals and VmRSS from /proc/PID/status after ten seconds of warm-up. The same 3840×2160 JPEG was used for the before/after comparison; the optimized pixbuf was 1920×1080, reducing pixel count by 75%. RSS includes other process allocations and shared mappings; no system-wide memory saving or long-term leak-free behavior is established.
 
 Functional tests passed for independent credentials, password change/reset, attempt penalties, random wallpaper fallback, transitions, input capture, duplicate instance exclusion, manual locking and startup handoff. The user reported normal startup and continuous visual transition. The consolidated English-message repository implementation has not been rerun on the physical device.
+
+## v0.9.0 — Event logging functional validation
+
+Reported device: Galaxy S10+, Android 12, Termux, Debian PRoot and XFCE; 29 November 2026. The 128 GB SanDisk Ultra card reported 117 GiB available before backup activity. All six prerequisite commands (flock, stat, date, tee, gzip and mktemp) were available.
+
+| Test | Reported result |
+| --- | --- |
+| Storage selection and simulated missing card | Passed |
+| INFO/WARN/ERROR writes and timestamp | Passed |
+| Rotation at a temporary 128-byte threshold and three historical files | Passed |
+| Raw log preparation | Passed |
+| Ten concurrent writes | Passed |
+| Manual invocation of the boot script with an active session | Passed; duplicate rejected |
+| Normal startup, splash and lock screen | Passed |
+| Power Menu restart and shutdown, cleanup records | Passed |
+| Full Android cold boot after integration | Pending |
+
+These are functional observations, not measured logging latency, sustained throughput or durability under card removal. The repository session script retains its configurable bind rather than the locally tested fixed path; the consolidated repository revision has not been rerun on hardware.

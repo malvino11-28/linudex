@@ -523,3 +523,24 @@ exit
 ```
 
 Remova o marcador dentro do Debian após a recuperação para reativar a autenticação inicial. Consulte `/tmp/runtime-linudex/linudex-splash.log` para diagnóstico da transição. Se a credencial estiver ausente, configure-a com --setup antes de reativar. O bloqueio é limitado à interação cotidiana com a sessão X11; o bloqueio nativo Android continua necessário. Consulte [Problemas da v0.8.1](troubleshooting/troubleshooting-v0.8.1.pt.md).
+
+## 22. System Reliability & Recovery — v0.9.0
+
+### Centralização de logs de eventos
+
+O seletor no Termux nativo lê `~/.linudex/sdcard.path` ou a variável `LINUDEX_SDCARD_PATH` quando não vazia. Cria e testa o destino escrevendo e excluindo um arquivo temporário. Os logs priorizam `<microSD>/LinuDex/logs/`, com fallback para `~/.linudex/logs/`. O seletor também prepara o diretório de backups; esta seção não comprova validação de backup ou restauração.
+
+Instale os utilitários de armazenamento e logs antes de atualizar os controladores de boot e sessão; consulte [Scripts](../scripts/README.pt.md) e [Configurações](../configs/README.pt.md). A espera de boot permanece em cinco segundos após a conclusão do boot Android. Eventos de boot ficam em `boot.log`; ciclo de vida, solicitações duplicadas, inicialização e cleanup ficam em `session.log`. Cada linha estruturada contém horário local, INFO/WARN/ERROR, categoria e mensagem.
+
+```bash
+# Termux nativo
+LOG_DIR=$(~/.linudex/bin/linudex-storage.sh logs)
+tail -n 40 "$LOG_DIR/session.log"
+cat "$LOG_DIR/boot.log"
+# Se o cartão estava ausente ou a escrita falhou:
+ls -l ~/.linudex/logs/
+```
+
+A rotação ocorre antes da escrita quando o arquivo atinge 2 MiB, mantendo .1 até .3. O limiar não é um limite rígido. Os bloqueios ficam no Termux; falha de escrita estruturada não interrompe os scripts de sessão integrados. O boot preserva `~/linudex-boot.log` sem rotação para saída bruta do controlador e fallback; uma falha ao abrir esse redirecionamento bruto ainda pode impedir o boot. VirGL, monitor, PulseAudio, X11 e splash mantêm os destinos anteriores. A preparação de logs brutos existe, mas não está integrada nesses serviços. A remoção física durante escritas não foi validada; não há migração automática do histórico. Não registre credenciais.
+
+Em 29/11/2026, o usuário relatou aprovação da seleção do armazenamento, ausência simulada, rotação, severidade, escritas concorrentes, preparação de log bruto, execução manual do boot, início normal, bloqueio de duplicidade, reinício e encerramento. O teste de cold boot completo permanece pendente. Consulte [Problemas](troubleshooting/troubleshooting-v0.9.0.pt.md).

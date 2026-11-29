@@ -397,3 +397,17 @@ A credencial utiliza Scrypt (N=32768, r=8, p=3, salt e hash de 32 bytes, maxmem 
 O carregador limita a maior dimensão a 1920 pixels, renderiza proporcionalmente em cover e pré-calcula o desfoque em até 480 pixels. O wallpaper LX padrão é fallback, não candidato aleatório. A interface usa transição Smoothstep de 230 ms, raio de desfoque 3 e escurecimento de 35% na autenticação. Um fcntl.flock exclusivo impede instâncias simultâneas (código 75).
 
 Não é uma barreira de segurança privilegiada. Clientes X11 e PRoot/Termux compartilham um ambiente sem isolamento equivalente ao Android. O usuário pode encerrar processos, modificar credenciais ou desativar o bloqueio inicial pelo Termux nativo; atalhos Android podem contornar a captura X11. A perda de captura dispara novas tentativas e, se esgotadas, encerra o bloqueio com erro. O logout inicial é uma tentativa de recuperação, sem garantia contra exposição do desktop. O bloqueio nativo Android permanece a proteção principal.
+
+## Logs de eventos — v0.9.0
+
+```text
+Termux:Boot / início manual
+  -> controlador de boot / controlador exclusivo de sessão
+      -> linudex-logger.sh (eventos boot, session)
+          -> linudex-storage.sh (teste de escrita)
+              -> microSD/LinuDex/logs/ (preferencial)
+              -> ~/.linudex/logs/ (fallback)
+          -> ~/.linudex/run/logs/ (flock por categoria)
+```
+
+Nenhum processo residente adicional é introduzido. Cada chamada seleciona o armazenamento e bloqueia a categoria durante rotação e escrita. Uma falha de escrita no cartão gera tentativa interna; timeouts e falhas são tratados em melhor esforço. A interface bruta `prepare` libera seu bloqueio antes da abertura pelo serviço, portanto não deve rotacionar um escritor ativo. Históricos interno e externo são independentes; não há sincronização nem troca de destino ao vivo de descritores brutos abertos. O bloqueio de sessão, ciclo de vida e autenticação existentes são preservados. O armazenamento compartilhado não é um local privado para credenciais.

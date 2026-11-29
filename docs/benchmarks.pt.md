@@ -260,3 +260,21 @@ Medições no Galaxy S10+ (Exynos 9820), Debian ARM64/PRoot e XFCE, em 29 de nov
 O primeiro benchmark de wallpaper exibiu 168204 KiB de RSS e CPU acumulada de 15,8% após dez segundos. O segundo exibiu 388248 KiB e 19,3% acumulados. Nenhuma execução do top forneceu amostras do processo; esses percentuais não são CPU em repouso. O teste final consultou diferenças de ticks de CPU em /proc/PID/stat a cada cinco segundos e VmRSS de /proc/PID/status após dez segundos de aquecimento. A mesma imagem JPEG de 3840×2160 foi utilizada antes/depois; o pixbuf otimizado ficou em 1920×1080, reduzindo os pixels em 75%. RSS inclui outras alocações e mapeamentos compartilhados; não demonstra economia global de RAM nem ausência de vazamentos a longo prazo.
 
 Testes funcionais aprovados para credencial independente, alteração/redefinição de senha, penalidades, seleção/fallback, transições, captura de entrada, exclusividade, bloqueio manual e transição inicial. O usuário relatou inicialização normal e continuidade visual. A implementação consolidada no repositório com mensagens em inglês não foi reexecutada no dispositivo físico.
+
+## v0.9.0 — Validação funcional dos logs de eventos
+
+Dispositivo relatado: Galaxy S10+, Android 12, Termux, Debian PRoot e XFCE; 29/11/2026. O cartão SanDisk Ultra de 128 GB apresentou 117 GiB disponíveis antes do backup. As seis ferramentas verificadas (flock, stat, date, tee, gzip e mktemp) estavam disponíveis.
+
+| Teste | Resultado relatado |
+| --- | --- |
+| Seleção de armazenamento e ausência simulada | Aprovado |
+| Escritas INFO/WARN/ERROR com data/hora | Aprovado |
+| Rotação com limiar temporário de 128 bytes e três históricos | Aprovado |
+| Preparação de log bruto | Aprovado |
+| Dez escritas simultâneas | Aprovado |
+| Execução manual do boot com sessão ativa | Aprovado; duplicidade rejeitada |
+| Inicialização normal, splash e Lock Screen | Aprovado |
+| Reinício e desligamento pelo Power Menu, registros de cleanup | Aprovado |
+| Cold boot completo após integração | Pendente |
+
+São observações funcionais, não medições de latência, vazão sustentada ou durabilidade durante remoção do cartão. O script de sessão no repositório mantém bind configurável em vez do caminho fixo testado localmente; a revisão consolidada do repositório não foi reexecutada no aparelho.
