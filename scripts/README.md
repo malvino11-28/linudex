@@ -589,3 +589,17 @@ install -m 700 scripts/termux/boot/20-start-linudex ~/.termux/boot/20-start-linu
 The repository session script retains its existing `LINUDEX_SDCARD_PATH` bind configuration; preserve the working bind on your device. The selector reads `sdcard.path` independently, unless overridden by a nonempty environment variable. Do not publish private logs or credentials.
 
 Run `~/.linudex/bin/linudex-logger.sh write logger-test INFO "test"` and check the selected directory (use `linudex-storage.sh logs`). Use `LINUDEX_SDCARD_PATH=/storage/0000-0000` to simulate an absent card. Rotation starts before a write when the current file reaches 2 MiB; three previous generations are retained. `LINUDEX_LOG_MAX_BYTES` can override the threshold for tests. `prepare` is reserved for raw service output and must only be called when the corresponding writer is inactive. The integrated categories are boot and session only; individual service output and the unrotated legacy boot log remain separate.
+
+## Encrypted configuration backup — v0.9.0
+
+`termux/linudex-backup.sh` creates matching Termux and Debian configuration archives in native Termux. Stop the desktop and other Debian sessions before running it. Install GnuPG, tar, gzip, coreutils and util-linux (flock) alongside PRoot-Distro. Install from the repository root (if the symlink already exists, verify its target):
+
+```bash
+mkdir -p ~/.linudex/bin
+install -m 700 scripts/termux/linudex-backup.sh ~/.linudex/bin/
+bash -n ~/.linudex/bin/linudex-backup.sh
+ln -s "$HOME/.linudex/bin/linudex-backup.sh" "$PREFIX/bin/linudex-backup"
+linudex-backup
+```
+
+Enter and confirm the backup password. Both archives use Gzip and GPG AES-256; decrypt/TAR checks and SHA-256 verification precede publication from a temporary staging directory. Files go to `~/.linudex/backups/{termux,debian}/` only, never the card; status is recorded in `recovery.log`. Copy the encrypted pairs and checksum files to trusted external storage and retain the password separately. This is not a complete distro backup. See [Software setup](../docs/software.md) for selective restoration.

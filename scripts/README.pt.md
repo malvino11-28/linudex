@@ -564,3 +564,17 @@ install -m 700 scripts/termux/boot/20-start-linudex ~/.termux/boot/20-start-linu
 O script de sessão do repositório preserva a configuração existente do bind via `LINUDEX_SDCARD_PATH`; mantenha o bind funcional do dispositivo. O seletor lê `sdcard.path` separadamente, exceto quando a variável de ambiente não está vazia. Não publique logs privados ou credenciais.
 
 Execute `~/.linudex/bin/linudex-logger.sh write logger-test INFO "test"` e consulte o diretório selecionado (use `linudex-storage.sh logs`). Use `LINUDEX_SDCARD_PATH=/storage/0000-0000` para simular ausência do cartão. A rotação ocorre antes da escrita quando o arquivo atual atinge 2 MiB, preservando três gerações anteriores. `LINUDEX_LOG_MAX_BYTES` permite alterar o limiar para testes. `prepare` é reservado à saída bruta de serviços e só deve ser chamado quando o escritor correspondente estiver inativo. Apenas boot e sessão estão integrados; saídas individuais e o log legado de boot sem rotação permanecem separados.
+
+## Backup criptografado de configurações — v0.9.0
+
+`termux/linudex-backup.sh` cria arquivos correspondentes do Termux e Debian no Termux nativo. Encerre o desktop e outras sessões Debian antes da execução. Instale GnuPG, tar, gzip, coreutils e util-linux (flock), além do PRoot-Distro. Instale a partir da raiz do repositório (se o link já existir, confira seu destino):
+
+```bash
+mkdir -p ~/.linudex/bin
+install -m 700 scripts/termux/linudex-backup.sh ~/.linudex/bin/
+bash -n ~/.linudex/bin/linudex-backup.sh
+ln -s "$HOME/.linudex/bin/linudex-backup.sh" "$PREFIX/bin/linudex-backup"
+linudex-backup
+```
+
+Informe e confirme a senha. Ambos os arquivos usam Gzip e GPG AES-256; verificações de descriptografia/TAR e SHA-256 precedem a publicação a partir de diretório temporário. O destino é exclusivamente `~/.linudex/backups/{termux,debian}/`, nunca o cartão; os eventos ficam em `recovery.log`. Copie os pares criptografados e checksums para armazenamento externo confiável e guarde a senha separadamente. Não é backup integral da distro. Veja [Software](../docs/software.pt.md) para restauração seletiva.
