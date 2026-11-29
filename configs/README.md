@@ -142,3 +142,11 @@ The existing XDG configuration was retained: Downloads, Documents, Pictures, Mus
 These configurations are optional.
 
 Linudex should remain functional without them, and installation scripts should not depend on cosmetic or convenience settings unless explicitly documented.
+
+## Desktop refinements — v0.8.0
+
+- In XFWM, use one workspace, disable scroll_workspaces and retain snap/tile. Keep use_compositing=true for power-menu dimming and splash fade. The updated XML is a reference; do not overwrite unrelated local settings.
+- Install debian/autostart/linudex-quickmenu.desktop in ~/.config/autostart/. Adjust Exec if the user is not linudex. Existing Genmon and CSS remain.
+- In Whisker Properties → Commands, replace Log Out with /home/linudex/.local/bin/linudex-power-menu and hide the separate Lock Screen button. Do not restore an old panel XML to apply this change.
+- In Termux:X11, enable Intercept system shortcuts through the UI. See [Termux configuration](termux/README.md).
+- Use the Android light theme and linudex-go-dex to return to DeX without stopping X11. The splash uses the existing LX logo at ~/share/icons/linudex/lx.png.
