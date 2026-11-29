@@ -10,11 +10,11 @@ This record covers logging, configuration backup, selective recovery and diagnos
 - [Rotation does not occur immediately](#rotation-does-not-occur-immediately)
 - [Legacy or service logs remain](#legacy-or-service-logs-remain)
 - [Boot or session logging fails](#boot-or-session-logging-fails)
-- [Full Debian backup integrity failure](#--p--)
-- [Repeated GPG password prompts](#p-p-p-pp)
-- [Backup refused during active desktop](#p----p)
-- [Incomplete backup pair or failed verification](#p-p-p---)
-- [Diagnostic status limitations](#--)
+- [Full Debian backup integrity failure](#full-debian-backup-integrity-failure)
+- [Repeated GPG password prompts](#repeated-gpg-password-prompts)
+- [Backup refused during active desktop](#backup-refused-during-active-desktop)
+- [Incomplete backup pair or failed verification](#incomplete-backup-pair-or-failed-verification)
+- [Diagnostic status limitations](#diagnostic-status-limitations)
 
 ---
 

@@ -10,11 +10,11 @@ Este registro cobre logs, backup de configurações, recuperação seletiva e di
 - [Rotação não ocorre imediatamente](#rotação-não-ocorre-imediatamente)
 - [Logs legados ou de serviços permanecem](#logs-legados-ou-de-serviços-permanecem)
 - [Falha de logs no boot ou sessão](#falha-de-logs-no-boot-ou-sessão)
-- [Falha de integridade do backup integral Debian](#----p--)
-- [Solicitações repetidas de senha GPG](#-p---p)
-- [Backup recusado com desktop ativo](#p---p-)
-- [Par de backups incompleto ou verificação reprovada](#p--p-p---p)
-- [Limitações dos estados do diagnóstico](#----)
+- [Falha de integridade do backup integral Debian](#falha-de-integridade-do-backup-integral-debian)
+- [Solicitações repetidas de senha GPG](#solicitações-repetidas-de-senha-gpg)
+- [Backup recusado com desktop ativo](#backup-recusado-com-desktop-ativo)
+- [Par de backups incompleto ou verificação reprovada](#par-de-backups-incompleto-ou-verificação-reprovada)
+- [Limitações dos estados do diagnóstico](#limitações-dos-estados-do-diagnóstico)
 
 ---
 
