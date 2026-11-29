@@ -150,3 +150,13 @@ Linudex should remain functional without them, and installation scripts should n
 - In Whisker Properties → Commands, replace Log Out with /home/linudex/.local/bin/linudex-power-menu and hide the separate Lock Screen button. Do not restore an old panel XML to apply this change.
 - In Termux:X11, enable Intercept system shortcuts through the UI. See [Termux configuration](termux/README.md).
 - Use the Android light theme and linudex-go-dex to return to DeX without stopping X11. The splash uses the existing LX logo at ~/share/icons/linudex/lx.png.
+
+## Lock Screen — v0.8.1
+
+- In XFCE Keyboard → Application Shortcuts, assign Super+L to `/home/linudex/.local/bin/linudex-lockscreen`. Ctrl+Alt+L is an alternative; the reference XML maps both combinations to the same executable instead of xflock4. Adapt the home path for another user, and avoid overwriting unrelated shortcuts.
+- Disable native XFCE screensaver autostart if present. The independent LinuDex credential does not use PAM.
+- Install and configure the credential before enabling the new startup helper; see [Scripts](../scripts/README.md).
+- Put locally licensed images in `~/share/wallpapers/lockscreen/` (PNG, JPG, JPEG, WebP). Keep `~/share/wallpapers/lx-wpp.png` outside that collection as fallback. Same-name copies and symlinks resolving to the fallback are excluded; remove renamed copies manually.
+- Keep Whisker Log Out mapped to the Power Menu. Its Lock action invokes the definitive Lock Screen.
+- Tab returns from authentication to the clock screen; physical Escape may be intercepted by DeX. Native Android shortcuts and access remain outside the X11 lock's authority.
+- The optional `~/.config/linudex/disable-startup-lock` marker bypasses automatic locking on the next startup for recovery. Remove it after recovery.
