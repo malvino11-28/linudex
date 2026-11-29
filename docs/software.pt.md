@@ -544,3 +544,56 @@ ls -l ~/.linudex/logs/
 A rotação ocorre antes da escrita quando o arquivo atinge 2 MiB, mantendo .1 até .3. O limiar não é um limite rígido. Os bloqueios ficam no Termux; falha de escrita estruturada não interrompe os scripts de sessão integrados. O boot preserva `~/linudex-boot.log` sem rotação para saída bruta do controlador e fallback; uma falha ao abrir esse redirecionamento bruto ainda pode impedir o boot. VirGL, monitor, PulseAudio, X11 e splash mantêm os destinos anteriores. A preparação de logs brutos existe, mas não está integrada nesses serviços. A remoção física durante escritas não foi validada; não há migração automática do histórico. Não registre credenciais.
 
 Em 29/11/2026, o usuário relatou aprovação da seleção do armazenamento, ausência simulada, rotação, severidade, escritas concorrentes, preparação de log bruto, execução manual do boot, início normal, bloqueio de duplicidade, reinício e encerramento. O teste de cold boot completo permanece pendente. Consulte [Problemas](troubleshooting/troubleshooting-v0.9.0.pt.md).
+
+### Backup criptografado de configurações e restauração seletiva
+
+Instale o utilitário conforme [Scripts](../scripts/README.pt.md). Encerre o LinuDex e todas as demais sessões Debian antes de executar `linudex-backup` no Termux nativo. O lock rejeita sessões desktop ativas. Informe e confirme uma senha. O script arquiva caminhos selecionados existentes, comprime com Gzip, criptografa com GPG AES-256 e verifica descriptografia, Gzip/TAR e SHA-256 antes de mover os pares correspondentes e checksums para `~/.linudex/backups/termux/` e `~/.linudex/backups/debian/`. O microSD não recebe o conteúdo do backup; eventos de recuperação utilizam o logger existente. Consulte [Configurações](../configs/README.pt.md) para a seleção. A credencial do bloqueio está no arquivo criptografado, mas o marcador de bypass inicial é excluído. Não há backup integral da distro, instalação de pacotes, documentos pessoais, jogos ou coleção particular de wallpapers.
+
+#### Teste de restauração não destrutivo
+
+Execute no Termux nativo com LinuDex encerrado, apenas com arquivos confiáveis criados pelo utilitário. Seleciona o backup Termux mais recente e exige timestamp Debian correspondente; se for um backup manual sem par, selecione explicitamente o par correto. Extrai ambos em diretórios temporários privados, compara dois scripts representativos e remove os dados temporários na saída. A comparação pressupõe que os originais não mudaram após o backup.
+
+```bash
+(
+    set -euo pipefail
+    umask 077
+    BASE="$HOME/.linudex"
+    flock -n 9 || exit 1
+    shopt -s nullglob
+    FILES=("$BASE"/backups/termux/termux-*.tar.gz.gpg)
+    [ "${#FILES[@]}" -gt 0 ]
+    TERMUX_FILE="${FILES[-1]}"
+    DATE=$(basename "$TERMUX_FILE")
+    DATE="${DATE#termux-}"
+    DATE="${DATE%.tar.gz.gpg}"
+    DEBIAN_FILE="$BASE/backups/debian/debian-config-$DATE.tar.gz.gpg"
+    [ -f "$DEBIAN_FILE" ]
+    STAGING=$(mktemp -d "$BASE/.restore-test-XXXXXX")
+    trap 'unset PASSWORD; rm -rf -- "$STAGING"' EXIT
+    mkdir -p "$STAGING/termux" "$STAGING/debian"
+    read -r -s -p "Backup password: " PASSWORD
+    echo
+    restore_test() {
+        local file="$1" destination="$2"
+        (cd "$(dirname "$file")"; sha256sum -c "$(basename "$file").sha256")
+        gpg --batch --pinentry-mode loopback --passphrase-fd 3 \
+            --no-symkey-cache --decrypt "$file" 3<<< "$PASSWORD" |
+            gzip -dc |
+            tar --ignore-zeros --no-same-owner -xf - -C "$destination"
+    }
+    restore_test "$TERMUX_FILE" "$STAGING/termux"
+    restore_test "$DEBIAN_FILE" "$STAGING/debian"
+    unset PASSWORD
+    cmp "$HOME/start-linudex.sh" "$STAGING/termux/start-linudex.sh"
+    proot-distro login linudex --user linudex -- /bin/bash -c \
+        'cat "$HOME/.local/bin/linudex-desktop-start"' > "$STAGING/debian-original"
+    cmp "$STAGING/debian-original" "$STAGING/debian/.local/bin/linudex-desktop-start"
+    echo "Restoration test: OK"
+) 9>"$HOME/.linudex/run/session.lock"
+```
+
+#### Recuperação seletiva manual
+
+Use as mesmas etapas de checksum e descriptografia/extração em um diretório privado de staging mantido para inspeção (omita a limpeza automática apenas nessa recuperação deliberada). Confira os caminhos do arquivo e revise os arquivos extraídos antes de copiar. Mantenha LinuDex e demais sessões Debian encerrados. Guarde versões atuais separadamente; restaure somente arquivos escolhidos individualmente no home correspondente do Termux nativo ou do usuário Debian, sem sobrepor todo o arquivo a uma instalação em execução. Transfira arquivos Debian por staging privado explicitamente acessível ao PRoot e copie como o usuário Debian, preservando permissões executáveis necessárias. Não siga links simbólicos arquivados nem sobrescreva credenciais, scripts de inicialização ou autostart sem inspeção. Recrie links dos comandos e verifique sintaxe conforme Scripts. Reative a autenticação inicial somente após conferir a credencial restaurada. Exclua os dados descriptografados após a inspeção. Trata-se de orientação manual, não restauração real ou em instalação nova validada.
+
+Guarde cópias criptografadas e checksums em mídia confiável separada e a senha à parte. Cópias internas não protegem contra perda do aparelho. O backup integral PRoot foi rejeitado após falhas de integridade; veja [Problemas](troubleshooting/troubleshooting-v0.9.0.pt.md).

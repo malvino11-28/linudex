@@ -411,3 +411,16 @@ Termux:Boot / início manual
 ```
 
 Nenhum processo residente adicional é introduzido. Cada chamada seleciona o armazenamento e bloqueia a categoria durante rotação e escrita. Uma falha de escrita no cartão gera tentativa interna; timeouts e falhas são tratados em melhor esforço. A interface bruta `prepare` libera seu bloqueio antes da abertura pelo serviço, portanto não deve rotacionar um escritor ativo. Históricos interno e externo são independentes; não há sincronização nem troca de destino ao vivo de descritores brutos abertos. O bloqueio de sessão, ciclo de vida e autenticação existentes são preservados. O armazenamento compartilhado não é um local privado para credenciais.
+
+### Backup de configurações e recuperação
+
+```text
+Termux nativo -> session.lock (exclusivo)
+  -> arquivos selecionados Termux / usuário Debian via PRoot
+  -> TAR + Gzip -> GPG AES-256 -> staging interno privado
+  -> descriptografia + validação Gzip/TAR -> geração/checagem SHA-256
+  -> arquivos com timestamp correspondente em backups/{termux,debian}
+  -> eventos recovery via logger (microSD ou fallback interno)
+```
+
+Os dois arquivos são validados antes da publicação. Movimentos individuais não constituem transação do par; interrupção durante a movimentação final pode deixar um par incompleto. A limpeza EXIT remove staging em saídas normais, sem garantia após encerramento abrupto. O checksum detecta alterações posteriores de bytes, mas não é manifesto assinado; integridade GPG e senha secreta permanecem essenciais. O backup exclui locks de runtime e logs centrais, e não recria pacotes nem a distro. A restauração é manual e seletiva; a extração testada usa staging privado em vez de sobrescrever arquivos ativos. Não há daemon nem política de retenção.

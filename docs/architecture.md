@@ -411,3 +411,16 @@ Termux:Boot / manual startup
 ```
 
 No additional resident process is introduced. Each invocation selects storage and locks the category during rotation and writing. A failed write on the card is retried internally; timeouts and failures are best effort. The raw `prepare` interface releases its lock before a service opens the file, so it must not be used to rotate an active writer. Internal and external histories remain independent; no synchronization or live failover of open raw log descriptors is provided. Existing session locking, service lifecycle and authentication are retained. Shared storage is not a private credential store.
+
+### Configuration backup and recovery
+
+```text
+Native Termux -> session.lock (exclusive)
+  -> selected Termux files / Debian user via PRoot
+  -> TAR + Gzip -> GPG AES-256 -> private internal staging
+  -> decrypt + Gzip/TAR validation -> SHA-256 create/check
+  -> matching timestamp archives in backups/{termux,debian}
+  -> recovery events via logger (microSD or internal fallback)
+```
+
+Both archives are validated before publication. Moves of individual files are not a transactional pair commit; an interruption during final moves can leave an incomplete pair. The EXIT cleanup removes staging on ordinary exits, not guaranteed after abrupt process termination. The checksum detects subsequent byte changes but is not a signed manifest; GPG integrity and a secret password remain essential. The backup excludes runtime locks and central logs, and does not recreate packages or the distro. Restoration is manual and selective; the tested extraction uses private staging rather than overwriting live files. No backup daemon or retention policy is introduced.
