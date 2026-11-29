@@ -356,3 +356,23 @@ Debian private filesystem -> system, executables, configs, Wine prefixes
 ```
 
 The microSD is optional. Without an accessible card path, startup omits the bind and the underlying mount directory must remain inaccessible to the normal user to avoid writing to internal storage by mistake. PRoot maps paths rather than granting Android permissions or mounting a physical filesystem. The five XDG paths remain unchanged; symbolic links resolve to shared Android directories. Android and Debian access the same files; temporary migration backups are separate. On this device, `df -h` reported approximately 110 GiB for internal user storage and 117 GiB for the nominal 128 GB card. No new filesystem format, root access, or physical removal during an active session was tested. See [Software Setup](software.md).
+
+## Desktop experience and lifecycle — v0.8.0
+
+```mermaid
+flowchart TD
+    A["Termux:Boot / Widget / manual start"] --> B["start-linudex.sh: flock"]
+    B --> C["linudex-session-loop.sh"]
+    C --> D["start-linudex-session.sh"]
+    D --> E["PulseAudio / X11 / monitor / VirGL"]
+    D --> F["PRoot + session D-Bus"]
+    F --> G["linudex-desktop-start"]
+    G --> H["Temporary splash"]
+    G --> I["exec xfce4-session"]
+    I --> J["QuickMenu D-Bus / Power Menu"]
+    J --> K["Logout / restart.request"]
+    K --> L["Service cleanup"]
+    L --> C
+```
+
+The controller starts another session only when a restart request exists and the previous session returned zero; otherwise it releases the lock. The request file resides in host `~/.linudex/run/`, accessible through the shared Termux path in Debian. The VirGL PID is checked before termination. QuickMenu lives only within the graphical session; the splash closes on desktop detection or timeout. The power menu does not control physical Android power. Returning to DeX uses Samsung's HOME activity without destroying the X11 activity.

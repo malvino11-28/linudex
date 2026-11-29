@@ -356,3 +356,23 @@ Sistema privado Debian -> sistema, executáveis, configurações, prefixos Wine
 ```
 
 O microSD é opcional. Sem caminho acessível, a inicialização omite o bind e o diretório subjacente deve permanecer inacessível ao usuário normal para evitar gravações acidentais no armazenamento interno. O PRoot mapeia caminhos, sem conceder permissões Android ou montar fisicamente o sistema de arquivos. Os cinco caminhos XDG permanecem inalterados; links simbólicos apontam às pastas compartilhadas. Android e Debian acessam os mesmos arquivos; os backups temporários da migração são separados. No aparelho, `df -h` indicou aproximadamente 110 GiB para armazenamento interno do usuário e 117 GiB para o cartão nominal de 128 GB. Não foram testados novo formato de sistema de arquivos, root ou remoção física durante sessão ativa. Veja [Software](software.pt.md).
+
+## Ciclo de vida e experiência desktop — v0.8.0
+
+```mermaid
+flowchart TD
+    A["Termux:Boot / Widget / início manual"] --> B["start-linudex.sh: flock"]
+    B --> C["linudex-session-loop.sh"]
+    C --> D["start-linudex-session.sh"]
+    D --> E["PulseAudio / X11 / monitor / VirGL"]
+    D --> F["PRoot + D-Bus de sessão"]
+    F --> G["linudex-desktop-start"]
+    G --> H["Splash temporária"]
+    G --> I["exec xfce4-session"]
+    I --> J["QuickMenu D-Bus / Power Menu"]
+    J --> K["Logout / restart.request"]
+    K --> L["Cleanup dos serviços"]
+    L --> C
+```
+
+O retorno ao controlador inicia outra sessão somente quando existe solicitação de reinicialização e a sessão anterior retornou zero; caso contrário, libera o bloqueio. O arquivo de solicitação fica em `~/.linudex/run/` no host, acessível pelo Debian no caminho compartilhado do Termux. O PID do VirGL é validado antes do encerramento. O QuickMenu reside apenas durante a sessão gráfica e a splash termina após detecção do desktop ou timeout. O menu de energia não controla o Android físico. O retorno ao DeX usa a atividade HOME da Samsung, sem destruir a atividade X11.

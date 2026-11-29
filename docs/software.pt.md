@@ -461,3 +461,31 @@ Desktop, Templates, Public, Games, dados privados de aplicativos e prefixos Wine
 Thunar 4.20.2, Tumbler 4.20.0 e GVFS 1.57.2 já estavam instalados; ImageMagick foi instalado. O thumbnailer e seu registro são descritos em [Scripts](../scripts/README.pt.md) e [Configurações](../configs/README.pt.md). Os PNGs locais são fornecidos pelo usuário, não distribuídos. Adicione os dois links de armazenamento como atalhos laterais; os ícones personalizados permaneceram visíveis no ambiente testado.
 
 Validações reportadas como aprovadas em 28/11: reinicialização completa do celular, inicialização normal do desktop, persistência de atalhos e ícones, leitura/escrita/exclusão nos dois armazenamentos e cinco pastas pessoais, visibilidade bidirecional de arquivo de teste em Downloads, downloads via Chromium e Samsung Internet, salvamento no LibreOffice, capturas XFCE, cópia/exclusão no microSD e lançadores de jogos. Uma cópia temporária do script de inicialização com caminho de cartão inexistente simulou sua ausência: XFCE e pastas internas continuaram disponíveis, sem gravar no ponto vazio. Remoção física durante sessão e compatibilidade universal não foram testadas. O armazenamento compartilhado não preserva toda a semântica Linux; mantenha scripts executáveis, binários, links e estado privado de aplicativos no Debian.
+
+## 20. Desktop Experience & Lifecycle Integration — v0.8.0
+
+### Sessão gráfica e QuickMenu
+
+No XFCE, configure uma única área de trabalho e desative a troca por scroll em `/general/scroll_workspaces` no canal `xfwm4`. Preserve o encaixe de janelas. No Termux:X11, habilite **Intercept system shortcuts** e mantenha as preferências de scancodes e captura DeX existentes; Alt+Tab foi validado dentro do XFCE. Esc físico continua interceptado pelo DeX no aparelho testado.
+
+O QuickMenu agora é um serviço GTK3 na sessão D-Bus (`org.linudex.QuickMenu`), iniciado pelo arquivo `linudex-quickmenu.desktop` em `~/.config/autostart/`. O lançador solicita o método Show e recorre à versão legacy se a chamada falhar. O CSS, o Genmon e os três atalhos existentes permanecem.
+
+### Inicialização e encerramento
+
+Instale `util-linux` no Termux para disponibilizar `flock`. Copie os scripts do host para o HOME do Termux e os auxiliares Debian para `~/.local/bin/`, com permissão de execução, conforme [Scripts](../scripts/README.pt.md). Em Termux:Boot, configure bateria irrestrita e abra o aplicativo uma vez. Instale `20-start-linudex` em `~/.termux/boot/`. A espera após `sys.boot_completed=1` é de cinco segundos; três segundos foram insuficientes nos testes.
+
+O controlador mantém um bloqueio exclusivo durante inicialização, sessão e reinicialização. PulseAudio, Termux:X11, monitor Android, VirGL/ANGLE e o bind opcional do microSD são gerenciados pelo script de sessão. O caminho do cartão permanece configurável por `LINUDEX_SDCARD_PATH`. A aceleração continua opcional por aplicativo: `linudex-gpu <aplicativo>`. O servidor inicia automaticamente, mas sua indisponibilidade não impede o desktop.
+
+### Integração Android e menu de energia
+
+O script `linudex-go-dex` abre o launcher HOME da Samsung, sem enviar ACTION_STOP ao Termux:X11. No aparelho testado, isso preservou a maximização ao voltar ao XFCE. O tema claro do Android aproxima a barra de título do DeX da aparência do desktop. Aplicativos Android continuam executando fora do Debian.
+
+Instale `python3-gi`, `gir1.2-gtk-3.0`, `python3-cairo`, `python3-gi-cairo` e `libglib2.0-bin`. No Whisker Menu, abra Propriedades → Comandos, configure Sair... como `/home/linudex/.local/bin/linudex-power-menu` e oculte o botão Bloquear tela. O menu em português usa fontes maiores e escurecimento de 35% com compositor ativo; sem compositor, apresenta uma janela normal. Reiniciar e Desligar controlam apenas a sessão Linux. Salve os trabalhos antes de executar essas ações.
+
+### Splash Screen
+
+O controlador `linudex-desktop-start` inicia a splash em paralelo e usa exec para preservar o processo principal XFCE. A interface GTK3 utiliza a logo `~/share/icons/linudex/lx.png`, spinner e fundo escuro. O tempo mínimo aprovado é 11 segundos, seguido da verificação do gerenciador de janelas, painel e xfdesktop; a espera máxima é 20 segundos, seguida de fade-out de 800 ms quando o compositor está disponível. Sem compositor, encerra sem animação. Teste com `linudex-splash --preview`; o log fica em `$XDG_RUNTIME_DIR/linudex-splash.log`. A splash não é uma tela de autenticação.
+
+### Limitações
+
+O APK de lançamento próprio, o bloqueio personalizado e wallpapers rotativos foram adiados. O bloqueio nativo XFCE apresentou falha PAM sem sudo; não foram alteradas permissões ou configurações PAM. Os atalhos personalizados e os menus de energia Android testados não funcionaram no monitor DeX. Não há desligamento físico integrado. Veja [Troubleshooting](troubleshooting/troubleshooting-v0.8.0.pt.md).
