@@ -239,3 +239,24 @@ Observed reduction of about 40% between 20 and 5 seconds; the programmed wait de
 - Duplicate startup, restart, shutdown and absence of residual processes/sockets were validated in reported tests. Android/DeX transitions, QuickMenu and splash were qualitatively approved.
 
 No new gaming benchmarks or isolated compositor overhead measurements were conducted.
+
+## Lock Screen — v0.8.1
+
+Measured on the Galaxy S10+ (Exynos 9820), Debian ARM64/PRoot and XFCE, on November 29, 2026. These are device-specific observations, not general guarantees.
+
+| Metric | Result |
+| --- | --- |
+| Scrypt derivation, five samples | 295, 304, 300, 289, 289 ms |
+| Scrypt reported mean / min / max | 295 / 289 / 304 ms |
+| Transition / blur radius / authentication dimming | 230 ms / 3 px / 35% |
+| Initial RSS, 4K wallpaper before limiting | 388248 KiB (~379.15 MiB) |
+| Initial RSS, same wallpaper after limiting to 1920×1080 | 83.49 MiB |
+| Observed RSS reduction | ~77.98% |
+| Six 5-second idle CPU samples | 1.00%, 1.20%, 1.20%, 1.20%, 1.20%, 1.40% |
+| Mean idle CPU (one logical CPU scale) | 1.20% |
+| RSS over six samples | 83.49–83.63 MiB |
+| Consecutive wallpaper repeats in 100 selections | 0 (reported test passed) |
+
+The first wallpaper benchmark showed 168204 KiB RSS with 15.8% cumulative CPU after ten seconds. The second showed 388248 KiB and 19.3% cumulative CPU. Neither top run yielded per-process samples; these percentages are not idle CPU measurements. The final test used differences in /proc/PID/stat CPU ticks over five-second intervals and VmRSS from /proc/PID/status after ten seconds of warm-up. The same 3840×2160 JPEG was used for the before/after comparison; the optimized pixbuf was 1920×1080, reducing pixel count by 75%. RSS includes other process allocations and shared mappings; no system-wide memory saving or long-term leak-free behavior is established.
+
+Functional tests passed for independent credentials, password change/reset, attempt penalties, random wallpaper fallback, transitions, input capture, duplicate instance exclusion, manual locking and startup handoff. The user reported normal startup and continuous visual transition. The consolidated English-message repository implementation has not been rerun on the physical device.

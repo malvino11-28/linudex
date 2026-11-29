@@ -239,3 +239,24 @@ Redução observada de aproximadamente 40% entre 20 e 5 segundos; a espera progr
 - Inicialização duplicada, reinicialização, encerramento e ausência de processos/sockets residuais foram validados nos testes relatados. Transições Android/DeX, QuickMenu e splash foram aprovadas qualitativamente.
 
 Não foram realizados novos benchmarks de jogos ou uma medição isolada de impacto do compositor.
+
+## Tela de bloqueio — v0.8.1
+
+Medições no Galaxy S10+ (Exynos 9820), Debian ARM64/PRoot e XFCE, em 29 de novembro de 2026. São observações específicas do dispositivo, não garantias gerais.
+
+| Métrica | Resultado |
+| --- | --- |
+| Derivação Scrypt, cinco amostras | 295, 304, 300, 289, 289 ms |
+| Média informada / mínimo / máximo Scrypt | 295 / 289 / 304 ms |
+| Transição / raio de desfoque / escurecimento | 230 ms / 3 px / 35% |
+| RSS inicial, wallpaper 4K antes da limitação | 388248 KiB (~379,15 MiB) |
+| RSS inicial, mesma imagem limitada a 1920×1080 | 83,49 MiB |
+| Redução observada de RSS | ~77,98% |
+| Seis amostras de CPU em repouso de 5 segundos | 1,00%, 1,20%, 1,20%, 1,20%, 1,20%, 1,40% |
+| CPU média em repouso (escala de um núcleo lógico) | 1,20% |
+| RSS durante seis amostras | 83,49–83,63 MiB |
+| Repetições consecutivas em 100 seleções | 0 (teste aprovado conforme relato) |
+
+O primeiro benchmark de wallpaper exibiu 168204 KiB de RSS e CPU acumulada de 15,8% após dez segundos. O segundo exibiu 388248 KiB e 19,3% acumulados. Nenhuma execução do top forneceu amostras do processo; esses percentuais não são CPU em repouso. O teste final consultou diferenças de ticks de CPU em /proc/PID/stat a cada cinco segundos e VmRSS de /proc/PID/status após dez segundos de aquecimento. A mesma imagem JPEG de 3840×2160 foi utilizada antes/depois; o pixbuf otimizado ficou em 1920×1080, reduzindo os pixels em 75%. RSS inclui outras alocações e mapeamentos compartilhados; não demonstra economia global de RAM nem ausência de vazamentos a longo prazo.
+
+Testes funcionais aprovados para credencial independente, alteração/redefinição de senha, penalidades, seleção/fallback, transições, captura de entrada, exclusividade, bloqueio manual e transição inicial. O usuário relatou inicialização normal e continuidade visual. A implementação consolidada no repositório com mensagens em inglês não foi reexecutada no dispositivo físico.
