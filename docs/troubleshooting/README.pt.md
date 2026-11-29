@@ -20,7 +20,7 @@ Este diretório reúne os registros de solução de problemas do Linudex, organi
 | v0.6.1 — Jogos Android e integração XFCE | [Problemas da v0.6.1](troubleshooting-v0.6.1.pt.md) | Intents Android, Winlator/Lovers (Gladio, DXVK, WineD3D), BOTW, LASRecomp e Game Booster |
 | v0.7.0 — Storage Integration | [Problemas da v0.7.0](troubleshooting-v0.7.0.pt.md) | Bind do microSD, identificador incorreto, miniaturas e segurança da migração |
 | v0.8.0 — Desktop Experience & Lifecycle Integration | [Problemas da v0.8.0](troubleshooting-v0.8.0.pt.md) | Termux:Boot, PulseAudio, ciclo de vida da sessão, integração DeX, menu de energia, Cairo, splash screen e autenticação PAM |
-| v0.8.1 — Lock Screen & Authentication | [Problemas da v0.8.1](troubleshooting-v0.8.1.pt.md) | Scrypt, Esc, callbacks, logs, RAM, benchmarks, wallpapers e recuperação do bloqueio |
+| v0.8.1 — Lock Screen & Authentication | [Problemas da v0.8.1](troubleshooting-v0.8.1.pt.md) | Scrypt, Esc, RAM, benchmarks, wallpapers e recuperação do bloqueio |
 
 ## Documentação relacionada
 
