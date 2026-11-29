@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=LinuDex QuickMenu
+Exec=/home/linudex/.local/bin/linudex-quickmenu-service
+OnlyShowIn=XFCE;
+Terminal=false

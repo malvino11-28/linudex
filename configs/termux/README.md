@@ -152,3 +152,9 @@ mv ~/.bashrc.backup ~/.bashrc
 These configuration files should remain optional.
 
 Installation and startup scripts should not require aliases, interface customization or other convenience settings in order for Linudex to function.
+
+## Preferences and startup — v0.8.0
+
+Manually enable Intercept system shortcuts in Termux:X11. Alt+Tab was validated inside XFCE. Retain dexMetaKeyCapture=true, pauseKeyInterceptingWithEsc=false, preferScancodes=true and hardwareKbdScancodesWorkaround=true. Physical Esc remains reserved by DeX on the tested device. The persisted key for Intercept system shortcuts was not exported; do not invent a key in the preferences file.
+
+Set Termux:Boot battery use to unrestricted and open the app once. The script at scripts/termux/boot/20-start-linudex waits five seconds after boot_completed. The Android light theme was chosen to match the DeX title bar to the desktop.
