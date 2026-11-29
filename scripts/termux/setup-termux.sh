@@ -19,6 +19,7 @@ pkg install -y \
     wget \
     nano \
     openssh \
+    util-linux \
     proot-distro \
     x11-repo
 
