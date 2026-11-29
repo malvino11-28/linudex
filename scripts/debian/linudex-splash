@@ -3,6 +3,8 @@
 import gi
 import cairo
 import sys
+import os
+import select
 import re
 import time
 import threading
@@ -21,6 +23,10 @@ CHECK_INTERVAL = 0.5
 FADE_DURATION_MS = 800
 FADE_INTERVAL_MS = 16
 PREVIEW = "--preview" in sys.argv
+STARTUP_LOCK = "--startup-lock" in sys.argv
+LOCKSCREEN = Path.home() / ".local/bin/linudex-lockscreen"
+LOCK_READY_TIMEOUT = 15
+handoff_started = False
 
 CSS = """
 #splash-window { background-color: transparent; }
@@ -102,9 +108,9 @@ def fade_out():
         return False
     fade_started = True
     if not window.get_screen().is_composited():
-        log("Compositor indisponível.")
+        log("Compositor unavailable.")
         return close_splash()
-    log("Iniciando transição de saída.")
+    log("Starting fade-out.")
     start_time = time.monotonic()
 
     def animate():
@@ -117,7 +123,7 @@ def fade_out():
         container.set_opacity(opacity)
         window.queue_draw()
         if progress >= 1.0:
-            log("Transição concluída.")
+            log("Transition complete.")
             return close_splash()
         return True
 
@@ -125,17 +131,73 @@ def fade_out():
     return False
 
 
+def show_startup_failure():
+    status.set_text("Failed to start Lock Screen.")
+    spinner.stop()
+    return False
+
+
+def startup_lock_worker():
+    process = None
+    read_fd, write_fd = os.pipe()
+    try:
+        env = os.environ.copy()
+        env["LINUDEX_LOCK_READY_FD"] = str(write_fd)
+        try:
+            process = subprocess.Popen([str(LOCKSCREEN)], env=env, pass_fds=(write_fd,))
+        finally:
+            os.close(write_fd)
+        ready, _, _ = select.select([read_fd], [], [], LOCK_READY_TIMEOUT)
+        if not ready or os.read(read_fd, 1) != b"1":
+            raise RuntimeError("Lock Screen did not confirm input capture.")
+        log("Lock Screen ready.")
+        GLib.idle_add(fade_out)
+        result = process.wait()
+        if result != 0:
+            raise RuntimeError(f"Lock Screen exited with status {result}.")
+        log("Session authenticated.")
+    except Exception as error:
+        log(f"Startup lock failed: {error}")
+        GLib.idle_add(show_startup_failure)
+        if process is not None and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        try:
+            subprocess.run(["xfce4-session-logout", "--logout", "--fast"],
+                           timeout=10, check=True)
+        except Exception as logout_error:
+            log(f"Session logout failed: {logout_error}")
+    finally:
+        os.close(read_fd)
+
+
+def finish_startup():
+    global handoff_started
+    if not STARTUP_LOCK:
+        return fade_out()
+    if handoff_started:
+        return False
+    handoff_started = True
+    status.set_text("Preparing Lock Screen...")
+    threading.Thread(target=startup_lock_worker, daemon=False).start()
+    return False
+
+
 def timeout_splash():
-    log("Tempo limite atingido.")
-    return fade_out()
+    log("Timeout reached.")
+    return finish_startup()
 
 
 def wait_for_desktop():
     time.sleep(MIN_DISPLAY_SECONDS)
     while True:
         if desktop_ready():
-            log("Desktop detectado.")
-            GLib.idle_add(fade_out)
+            log("Desktop detected.")
+            GLib.idle_add(finish_startup)
             return
         time.sleep(CHECK_INTERVAL)
 
@@ -175,7 +237,7 @@ try:
     )
     logo = Gtk.Image.new_from_pixbuf(pixbuf)
 except GLib.Error:
-    log("Logo indisponível. Utilizando texto.")
+    log("Logo unavailable. Using text.")
     logo = Gtk.Label()
     logo.set_markup('<span foreground="white" size="64000" weight="bold">LX</span>')
 
@@ -185,7 +247,7 @@ spinner = Gtk.Spinner()
 spinner.set_size_request(38, 38)
 spinner.set_halign(Gtk.Align.CENTER)
 spinner.start()
-status = Gtk.Label(label="Iniciando o ambiente desktop...")
+status = Gtk.Label(label="Starting the desktop environment...")
 status.set_name("splash-status")
 container.pack_start(logo, False, False, 0)
 container.pack_start(title, False, False, 0)
@@ -196,10 +258,10 @@ window.show_all()
 window.get_window().raise_()
 
 if PREVIEW:
-    log("Modo de visualização.")
+    log("Preview mode.")
     GLib.timeout_add(int(MIN_DISPLAY_SECONDS * 1000), fade_out)
 else:
-    log("Aguardando carregamento do XFCE.")
+    log("Waiting for XFCE to load.")
     threading.Thread(target=wait_for_desktop, daemon=True).start()
     GLib.timeout_add_seconds(TIMEOUT_SECONDS, timeout_splash)
 

@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
 
 SPLASH="$HOME/.local/bin/linudex-splash"
+LOCKSCREEN="$HOME/.local/bin/linudex-lockscreen"
+CONFIG="$HOME/.config/linudex/lockscreen.json"
+DISABLE_LOCK="$HOME/.config/linudex/disable-startup-lock"
 LOG_FILE="$XDG_RUNTIME_DIR/linudex-splash.log"
 
-if [ -x "$SPLASH" ]; then
-    "$SPLASH" > "$LOG_FILE" 2>&1 &
+if [ -f "$DISABLE_LOCK" ]; then
+    if [ -x "$SPLASH" ]; then
+        "$SPLASH" > "$LOG_FILE" 2>&1 &
+    fi
+else
+    if [ ! -x "$SPLASH" ] ||
+       [ ! -x "$LOCKSCREEN" ] ||
+       [ ! -s "$CONFIG" ]; then
+        echo "LinuDex: startup lock unavailable." >&2
+        exit 1
+    fi
+    "$SPLASH" --startup-lock > "$LOG_FILE" 2>&1 &
 fi
-
 exec xfce4-session
