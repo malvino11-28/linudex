@@ -150,3 +150,13 @@ O Linudex deve continuar funcionando sem elas, e os scripts de instalação não
 - No Whisker, abra Propriedades → Comandos, substitua Sair... por /home/linudex/.local/bin/linudex-power-menu e desmarque o botão Bloquear tela. Não restaure um XML antigo do painel para aplicar esse ajuste.
 - No Termux:X11, habilite Intercept system shortcuts pela interface. Veja [configuração Termux](termux/README.pt.md).
 - Use o tema claro Android e linudex-go-dex para retornar ao DeX sem encerrar X11. A splash usa a logo LX já instalada em ~/share/icons/linudex/lx.png.
+
+## Tela de bloqueio — v0.8.1
+
+- Em Teclado do XFCE → Atalhos de aplicativos, associe Super+L a `/home/linudex/.local/bin/linudex-lockscreen`. Ctrl+Alt+L é uma alternativa; o XML de referência associa ambas as combinações ao mesmo executável, substituindo xflock4. Adapte o caminho para outro usuário sem sobrescrever atalhos não relacionados.
+- Desative a inicialização automática do XFCE Screensaver, se presente. A credencial independente do LinuDex não utiliza PAM.
+- Instale e configure a credencial antes de habilitar o novo iniciador; consulte [Scripts](../scripts/README.pt.md).
+- Coloque imagens com licença adequada em `~/share/wallpapers/lockscreen/` (PNG, JPG, JPEG, WebP). Mantenha `~/share/wallpapers/lx-wpp.png` fora da coleção como fallback. Cópias com o mesmo nome e links simbólicos para o fallback são excluídos; remova manualmente cópias renomeadas.
+- Mantenha o comando Sair do Whisker associado ao Power Menu. A ação Lock aciona a tela de bloqueio definitiva.
+- Tab retorna da autenticação para o relógio; a tecla Esc física pode ser interceptada pelo DeX. Atalhos e acesso nativo ao Android permanecem fora da autoridade do bloqueio X11.
+- O marcador opcional `~/.config/linudex/disable-startup-lock` desativa o bloqueio automático na próxima inicialização para recuperação. Remova-o após recuperar a sessão.
