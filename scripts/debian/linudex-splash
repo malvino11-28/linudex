@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+
+import gi
+import cairo
+import sys
+import re
+import time
+import threading
+import subprocess
+from pathlib import Path
+
+gi.require_version("Gtk", "3.0")
+gi.require_foreign("cairo")
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
+
+LOGO = Path.home() / "share/icons/linudex/lx.png"
+LOGO_SIZE = 180
+MIN_DISPLAY_SECONDS = 11
+TIMEOUT_SECONDS = 20
+CHECK_INTERVAL = 0.5
+FADE_DURATION_MS = 800
+FADE_INTERVAL_MS = 16
+PREVIEW = "--preview" in sys.argv
+
+CSS = """
+#splash-window { background-color: transparent; }
+#splash-title { color: #ffffff; font-size: 30px; font-weight: 300; }
+#splash-status { color: #bcbcbc; font-size: 16px; }
+spinner { color: #ffffff; }
+"""
+
+def log(message):
+    print(f"[LinuDex Splash] {message}", flush=True)
+
+
+def apply_theme():
+    provider = Gtk.CssProvider()
+    provider.load_from_data(CSS.encode())
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), provider,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+
+
+def xprop(*args):
+    try:
+        result = subprocess.run(
+            ["xprop", *args], capture_output=True,
+            text=True, timeout=1.5
+        )
+        return result.stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def desktop_ready():
+    properties = xprop("-root", "_NET_SUPPORTING_WM_CHECK", "_NET_CLIENT_LIST")
+    wm_ready = False
+    windows = []
+    for line in properties.splitlines():
+        if line.startswith("_NET_SUPPORTING_WM_CHECK"):
+            ids = re.findall(r"0x[0-9a-fA-F]+", line)
+            wm_ready = any(int(wid, 16) != 0 for wid in ids)
+        elif line.startswith("_NET_CLIENT_LIST"):
+            windows = re.findall(r"0x[0-9a-fA-F]+", line)
+    if not wm_ready:
+        return False
+    panel_ready = False
+    desktop_found = False
+    for window_id in windows:
+        properties = xprop("-id", window_id, "WM_CLASS").lower()
+        if '"xfce4-panel"' in properties:
+            panel_ready = True
+        if '"xfdesktop"' in properties:
+            desktop_found = True
+        if panel_ready and desktop_found:
+            return True
+    return False
+
+
+fade_started = False
+background_alpha = 1.0
+
+
+def draw_background(widget, context):
+    context.save()
+    context.set_operator(cairo.OPERATOR_SOURCE)
+    context.set_source_rgba(0.063, 0.063, 0.063, background_alpha)
+    context.paint()
+    context.restore()
+    return False
+
+
+def close_splash():
+    window.destroy()
+    return False
+
+
+def fade_out():
+    global fade_started
+    if fade_started:
+        return False
+    fade_started = True
+    if not window.get_screen().is_composited():
+        log("Compositor indisponível.")
+        return close_splash()
+    log("Iniciando transição de saída.")
+    start_time = time.monotonic()
+
+    def animate():
+        global background_alpha
+        elapsed = (time.monotonic() - start_time) * 1000
+        progress = min(elapsed / FADE_DURATION_MS, 1.0)
+        eased = progress * progress * (3 - 2 * progress)
+        opacity = 1.0 - eased
+        background_alpha = opacity
+        container.set_opacity(opacity)
+        window.queue_draw()
+        if progress >= 1.0:
+            log("Transição concluída.")
+            return close_splash()
+        return True
+
+    GLib.timeout_add(FADE_INTERVAL_MS, animate)
+    return False
+
+
+def timeout_splash():
+    log("Tempo limite atingido.")
+    return fade_out()
+
+
+def wait_for_desktop():
+    time.sleep(MIN_DISPLAY_SECONDS)
+    while True:
+        if desktop_ready():
+            log("Desktop detectado.")
+            GLib.idle_add(fade_out)
+            return
+        time.sleep(CHECK_INTERVAL)
+
+
+apply_theme()
+window = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
+window.set_name("splash-window")
+window.set_title("LinuDex Splash")
+window.set_type_hint(Gdk.WindowTypeHint.SPLASHSCREEN)
+window.set_decorated(False)
+window.set_resizable(False)
+window.set_accept_focus(False)
+window.set_focus_on_map(False)
+window.set_keep_above(True)
+window.set_skip_taskbar_hint(True)
+window.set_skip_pager_hint(True)
+window.set_app_paintable(True)
+screen = window.get_screen()
+visual = screen.get_rgba_visual()
+if visual is not None:
+    window.set_visual(visual)
+width = screen.get_width()
+height = screen.get_height()
+window.set_default_size(width, height)
+window.move(0, 0)
+window.fullscreen()
+window.connect("draw", draw_background)
+window.connect("destroy", Gtk.main_quit)
+
+container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+container.set_halign(Gtk.Align.CENTER)
+container.set_valign(Gtk.Align.CENTER)
+
+try:
+    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+        str(LOGO), LOGO_SIZE, LOGO_SIZE, True
+    )
+    logo = Gtk.Image.new_from_pixbuf(pixbuf)
+except GLib.Error:
+    log("Logo indisponível. Utilizando texto.")
+    logo = Gtk.Label()
+    logo.set_markup('<span foreground="white" size="64000" weight="bold">LX</span>')
+
+title = Gtk.Label(label="LinuDex")
+title.set_name("splash-title")
+spinner = Gtk.Spinner()
+spinner.set_size_request(38, 38)
+spinner.set_halign(Gtk.Align.CENTER)
+spinner.start()
+status = Gtk.Label(label="Iniciando o ambiente desktop...")
+status.set_name("splash-status")
+container.pack_start(logo, False, False, 0)
+container.pack_start(title, False, False, 0)
+container.pack_start(spinner, False, False, 16)
+container.pack_start(status, False, False, 0)
+window.add(container)
+window.show_all()
+window.get_window().raise_()
+
+if PREVIEW:
+    log("Modo de visualização.")
+    GLib.timeout_add(int(MIN_DISPLAY_SECONDS * 1000), fade_out)
+else:
+    log("Aguardando carregamento do XFCE.")
+    threading.Thread(target=wait_for_desktop, daemon=True).start()
+    GLib.timeout_add_seconds(TIMEOUT_SECONDS, timeout_splash)
+
+Gtk.main()

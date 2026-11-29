@@ -1,0 +1,13 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+exec >> "$HOME/linudex-boot.log" 2>&1
+
+printf '[%s] Starting Linudex boot script.\n' "$(date)"
+termux-wake-lock
+
+while [ "$(getprop sys.boot_completed)" != "1" ]; do
+    sleep 1
+done
+
+sleep 5
+exec "$HOME/start-linudex.sh"

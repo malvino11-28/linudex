@@ -34,7 +34,12 @@ $SUDO apt install -y \
     xfce4-panel-profiles \
     wmctrl \
     x11-utils \
-    python3
+    python3 \
+    python3-gi \
+    python3-cairo \
+    python3-gi-cairo \
+    gir1.2-gtk-3.0 \
+    libglib2.0-bin
 
 printf '\n'
 log 'Desktop packages installed.'

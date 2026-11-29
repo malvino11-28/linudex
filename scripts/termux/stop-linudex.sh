@@ -2,28 +2,41 @@
 
 set -u
 
+LOCK_FILE="$HOME/.linudex/run/session.lock"
+
 log() {
-        printf '[Linudex] %s\n' "$1"
+    printf '[Linudex] %s\n' "$1"
 }
 
-"$HOME/.linudex/bin/android-monitor-control.sh" stop ||
-	log 'Warning: Android monitor could not be stopped.'
-
-log 'Stopping XFCE session...'
-pkill -f xfce4-session 2>/dev/null || true
-sleep 1
-
-log 'Stopping Termux:X11 server...'
-pkill termux-x11 2>/dev/null || true
-
-if command -v am >/dev/null 2>&1; then
-        am broadcast \
-                -a com.termux.x11.ACTION_STOP \
-                -p com.termux.x11 \
-                >/dev/null 2>&1 || true
+if [ ! -f "$LOCK_FILE" ] || flock -n -E 75 --close "$LOCK_FILE" true; then
+    log 'Linudex is already stopped.'
+    exit 0
 fi
 
-log 'Stopping PulseAudio...'
-pulseaudio -k 2>/dev/null || true
+mapfile -t SESSION_PIDS < <(pgrep -f -x "bash $HOME/start-linudex-session.sh" || true)
+if [ "${#SESSION_PIDS[@]}" -ne 1 ]; then
+    log 'Error: could not identify a unique session controller.'
+    exit 1
+fi
 
-log 'Linudex stop request completed.'
+mapfile -t PROOT_PIDS < <(pgrep -P "${SESSION_PIDS[0]}" -f '(^|/)proot([[:space:]]|$)' || true)
+if [ "${#PROOT_PIDS[@]}" -ne 1 ]; then
+    log 'Error: could not identify a unique PRoot session.'
+    exit 1
+fi
+
+mapfile -t XFCE_PIDS < <(pgrep -P "${PROOT_PIDS[0]}" -x xfce4-session || true)
+if [ "${#XFCE_PIDS[@]}" -ne 1 ]; then
+    log 'Error: could not identify a unique XFCE session.'
+    exit 1
+fi
+
+log 'Stopping XFCE session...'
+kill -TERM "${XFCE_PIDS[0]}" || exit 1
+
+if flock -w 15 -E 75 --close "$LOCK_FILE" true; then
+    log 'Linudex stopped successfully.'
+else
+    log 'Error: timed out waiting for session cleanup.'
+    exit 1
+fi
