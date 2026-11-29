@@ -221,3 +221,21 @@ BOTW improved modestly from its earlier Android build but remained constrained b
 **Excluded — Link's Awakening / official LASRecomp:** an earlier Beta 4 test had shown ~21–24 FPS outdoors and 30–33 indoors at 25% internal resolution with soulexit PanVK. The subsequent official Beta 6.1 failed to start on Android 12 because `InputStream.readAllBytes()` is unavailable there (`NoSuchMethodError` in `LASRecompActivity.unpackBuilder`). It is **not** one of the four final integrated games. Do not treat the earlier Beta 4 observation as validation of Beta 6.1.
 
 **System-level conclusions:** Android Game Booster was not accessible for testing; no controlled FPS uplift from a global host optimization was observed. The v0.6.0 Debian VirGL benchmark is a separate rendering path and must **not** be extrapolated to these Android applications. Game trademarks, binaries and assets remain the property of their respective owners.
+
+## v0.8.0 — Startup, responsiveness and lifecycle
+
+| Programmed wait after boot_completed | Approximate observed startup before splash |
+| ---: | ---: |
+| 20 s | 50 s |
+| 10 s | 40 s |
+| 5 s | 30 s |
+| 3 s | Failed: commands did not load correctly |
+
+Observed reduction of about 40% between 20 and 5 seconds; the programmed wait decreased by 75%. These are approximate observations without an instrumented protocol. The later splash has an 11 s minimum and 800 ms fade-out; final total boot time was not measured. XFCE loads in parallel.
+
+- Previous QuickMenu GTK import: 0.859 / 0.930 / 0.866 s; mean 0.885 s. After optimization the opening felt nearly instantaneous, without measured visual latency.
+- QuickMenu service: RSS 60,448 and 61,136 KiB (about 59–60 MiB), 1.5% CPU reported by ps in one sample, not sustained idle utilization.
+- Idle VirGL: RSS 3,492 KiB (~3.41 MiB), 0.0% CPU reported by ps. The default renderer remained llvmpipe; per-application virpipe was validated.
+- Duplicate startup, restart, shutdown and absence of residual processes/sockets were validated in reported tests. Android/DeX transitions, QuickMenu and splash were qualitatively approved.
+
+No new gaming benchmarks or isolated compositor overhead measurements were conducted.

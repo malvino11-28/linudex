@@ -461,3 +461,31 @@ Desktop, Templates, Public, Games, private application data and Wine prefixes we
 Thunar 4.20.2, Tumbler 4.20.0 and GVFS 1.57.2 were present; ImageMagick was installed. The custom folder thumbnailer and its registration are described in [Scripts](../scripts/README.md) and [Configurations](../configs/README.md). Local PNGs are user-supplied, not bundled. Add both storage links as sidebar shortcuts; personalized icons were retained there on the tested setup.
 
 Reported validation passed on 28 November: full phone reboot, normal desktop startup, persistent icons/shortcuts, read/write/delete in both storages and all five personal folders, bidirectional visibility of a test download file, Chromium and Samsung Internet downloads, LibreOffice document saving, XFCE screenshots, copying/deleting on microSD and game launcher checks. A temporary copy of the startup script with a nonexistent card path simulated absent-card startup: XFCE and internal folders remained available, with no writes to the empty mount point. Physical hot removal and universal device compatibility were not tested. Shared storage does not preserve all Linux filesystem semantics; keep executable scripts, binaries, symlinks and private application state in Debian.
+
+## 20. Desktop Experience & Lifecycle Integration — v0.8.0
+
+### Desktop session and QuickMenu
+
+Configure one XFCE workspace and disable scroll-based workspace switching at `/general/scroll_workspaces` in the `xfwm4` channel. Retain window snapping. In Termux:X11, enable **Intercept system shortcuts** and retain the existing scancode and DeX capture preferences; Alt+Tab was validated inside XFCE. Physical Esc remains intercepted by DeX on the tested device.
+
+QuickMenu is now a GTK3 session D-Bus service (`org.linudex.QuickMenu`), started through `linudex-quickmenu.desktop` in `~/.config/autostart/`. Its launcher calls Show and falls back to the legacy implementation if the call fails. Existing CSS, Genmon integration and three shortcuts are retained.
+
+### Startup and shutdown
+
+Install `util-linux` in Termux for `flock`. Copy host scripts into the Termux HOME and Debian helpers into `~/.local/bin/`, with execute permissions, as described in [Scripts](../scripts/README.md). Set Termux:Boot battery use to unrestricted and open the app once. Install `20-start-linudex` in `~/.termux/boot/`. The wait after `sys.boot_completed=1` is five seconds; three seconds was insufficient in testing.
+
+The controller holds an exclusive lock across startup, the session and restart. The session script manages PulseAudio, Termux:X11, the Android monitor, VirGL/ANGLE and the optional microSD bind. The card path remains configurable through `LINUDEX_SDCARD_PATH`. Graphics acceleration remains opt-in per application using `linudex-gpu <application>`. The server starts automatically, but failure does not prevent desktop startup.
+
+### Android integration and power menu
+
+`linudex-go-dex` opens the Samsung HOME launcher without sending ACTION_STOP to Termux:X11. This preserved maximization when returning to XFCE on the tested device. The Android light theme brings the DeX title bar closer to the desktop appearance. Android applications still run outside Debian.
+
+Install `python3-gi`, `gir1.2-gtk-3.0`, `python3-cairo`, `python3-gi-cairo` and `libglib2.0-bin`. In Whisker Menu Properties → Commands, set Log Out to `/home/linudex/.local/bin/linudex-power-menu` and hide the separate Lock Screen button. The Portuguese menu uses larger fonts and 35% desktop dimming with an active compositor; otherwise it uses a normal window. Restart and shutdown affect only the Linux session. Save work before using these actions.
+
+### Splash Screen
+
+`linudex-desktop-start` launches the splash in parallel and uses exec to preserve the main XFCE process. The GTK3 interface uses `~/share/icons/linudex/lx.png`, a spinner and dark background. The approved minimum is 11 seconds, followed by checks for the window manager, panel and xfdesktop; the wait limit is 20 seconds, followed by an 800 ms fade-out when compositing is available. Without compositing it closes without animation. Test using `linudex-splash --preview`; the log is `$XDG_RUNTIME_DIR/linudex-splash.log`. The splash is not an authentication screen.
+
+### Limitations
+
+A custom launcher APK, custom lock screen and rotating wallpapers were deferred. Native XFCE locking encountered PAM authentication failure without sudo; PAM configuration and system permissions were not changed. Tested custom shortcuts and Android power menus did not work on the DeX monitor. Physical shutdown is not integrated. See [Troubleshooting](troubleshooting/troubleshooting-v0.8.0.md).
