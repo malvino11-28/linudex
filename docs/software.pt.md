@@ -489,3 +489,37 @@ O controlador `linudex-desktop-start` inicia a splash em paralelo e usa exec par
 ### Limitações
 
 O APK de lançamento próprio, o bloqueio personalizado e wallpapers rotativos foram adiados. O bloqueio nativo XFCE apresentou falha PAM sem sudo; não foram alteradas permissões ou configurações PAM. Os atalhos personalizados e os menus de energia Android testados não funcionaram no monitor DeX. Não há desligamento físico integrado. Veja [Troubleshooting](troubleshooting/troubleshooting-v0.8.0.pt.md).
+
+## Lock Screen & Authentication — v0.8.1
+
+Instale os módulos e scripts atualizados conforme [Scripts](../scripts/README.pt.md). Pillow é a dependência adicional (`python3-pil`); GTK3, Cairo e GdkPixbuf já são utilizados no desktop. Desative o autostart do XFCE Screensaver, se presente. Não são necessárias alterações no PAM, sudoers ou credencial Android.
+
+Antes de substituir o iniciador do desktop, configure e teste a senha independente:
+
+```bash
+python3 ~/.local/lib/linudex/lock_auth.py --setup
+python3 ~/.local/lib/linudex/lock_auth.py --test
+timeout -k 5s 190s linudex-lockscreen --test-lock
+```
+
+Se já existir credencial, ignore o setup. Use uma senha distinta de pelo menos seis caracteres (recomenda-se uma senha única mais longa). O JSON possui modo 600 e nunca deve ser publicado. `--change` exige a senha atual. `--reset` substitui a credencial e destina-se ao login de recuperação pelo Termux nativo, sem DISPLAY/WAYLAND_DISPLAY.
+
+Coloque fotografias com licença adequada em `~/share/wallpapers/lockscreen/`; mantenha `lx-wpp.png` na pasta superior. Coleção vazia usa o padrão; uma imagem selecionada ilegível utiliza o padrão ou fundo sólido. A última seleção é armazenada em cache para evitar repetições consecutivas quando possível. Os originais não são modificados.
+
+Após validar o bloqueio independente, instale o menu de energia, splash e iniciador atualizados. Bloqueie manualmente pelo Power Menu ou Super+L (Ctrl+Alt+L como alternativa). Clique ou pressione uma tecla para autenticar; Tab retorna ao relógio. Esc é interceptado pelo DeX no ambiente testado. A autenticação correta preserva aplicativos abertos no bloqueio manual.
+
+A autenticação inicial é habilitada por padrão após instalar o iniciador atualizado. Se precisar recuperar, salve o trabalho se possível, encerre o LinuDex pelo Termux nativo, entre na distro e crie o marcador:
+```bash
+# Termux nativo
+~/stop-linudex.sh
+proot-distro login linudex --user linudex
+# Dentro do Debian sem DISPLAY
+touch ~/.config/linudex/disable-startup-lock
+# Redefinição opcional da senha:
+python3 ~/.local/lib/linudex/lock_auth.py --reset
+exit
+# Termux nativo
+~/start-linudex.sh
+```
+
+Remova o marcador dentro do Debian após a recuperação para reativar a autenticação inicial. Consulte `/tmp/runtime-linudex/linudex-splash.log` para diagnóstico da transição. Se a credencial estiver ausente, configure-a com --setup antes de reativar. O bloqueio é limitado à interação cotidiana com a sessão X11; o bloqueio nativo Android continua necessário. Consulte [Problemas da v0.8.1](troubleshooting/troubleshooting-v0.8.1.pt.md).

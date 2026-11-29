@@ -20,6 +20,7 @@ This directory collects version-specific troubleshooting records for Linudex. Ea
 | v0.6.1 — Android gaming and XFCE integration | [Troubleshooting v0.6.1](troubleshooting-v0.6.1.md) | Android intents, Winlator/Lovers (Gladio, DXVK, WineD3D), BOTW, LASRecomp and Game Booster |
 | v0.7.0 — Storage Integration | [Troubleshooting v0.7.0](troubleshooting-v0.7.0.md) | microSD bind, volume identifier typo, folder thumbnails and migration safety |
 | v0.8.0 — Desktop Experience & Lifecycle Integration | [Troubleshooting v0.8.0](troubleshooting-v0.8.0.md) | Termux:Boot, PulseAudio, session lifecycle, DeX integration, power menu, Cairo, splash screen and PAM authentication |
+| v0.8.1 — Lock Screen & Authentication | [Troubleshooting v0.8.1](troubleshooting-v0.8.1.md) | Scrypt, Escape, RAM, benchmarks, wallpapers and startup recovery |
 
 ## Related documentation
 
