@@ -424,3 +424,7 @@ Native Termux -> session.lock (exclusive)
 ```
 
 Both archives are validated before publication. Moves of individual files are not a transactional pair commit; an interruption during final moves can leave an incomplete pair. The EXIT cleanup removes staging on ordinary exits, not guaranteed after abrupt process termination. The checksum detects subsequent byte changes but is not a signed manifest; GPG integrity and a secret password remain essential. The backup excludes runtime locks and central logs, and does not recreate packages or the distro. Restoration is manual and selective; the tested extraction uses private staging rather than overwriting live files. No backup daemon or retention policy is introduced.
+
+### Diagnostic reporting
+
+The native Termux diagnostic utility is invoked on demand and does not start services or write logs. It checks process presence with pgrep, the monitor status command, executable paths, card directory accessibility, command availability and the free/df reports. It detects the experimental full PRoot backup command only. No continuous monitoring, recovery automation or service-health probe is introduced.

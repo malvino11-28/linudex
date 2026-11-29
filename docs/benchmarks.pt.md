@@ -275,6 +275,30 @@ Dispositivo relatado: Galaxy S10+, Android 12, Termux, Debian PRoot e XFCE; 29/1
 | Execução manual do boot com sessão ativa | Aprovado; duplicidade rejeitada |
 | Inicialização normal, splash e Lock Screen | Aprovado |
 | Reinício e desligamento pelo Power Menu, registros de cleanup | Aprovado |
-| Cold boot completo após integração | Pendente |
+| Cold boot completo após integração | Aprovado |
 
 São observações funcionais, não medições de latência, vazão sustentada ou durabilidade durante remoção do cartão. O script de sessão no repositório mantém bind configurável em vez do caminho fixo testado localmente; a revisão consolidada do repositório não foi reexecutada no aparelho.
+
+### Resultados de backup de configurações, diagnóstico e regressão
+
+Relatados em 29/11/2026 no mesmo Galaxy S10+:
+
+| Teste | Resultado |
+| --- | --- |
+| Amostra de criptografia/descriptografia GPG loopback | Aprovado |
+| Backup independente de configurações Termux | Integridade aprovada |
+| Backup independente de configurações Debian | Integridade aprovada |
+| linudex-backup unificado e log recovery | Aprovado |
+| Extração dos pares e comparação de dois arquivos representativos | Aprovado |
+| Bloqueio de backup com desktop ativo | Aprovado |
+| Sintaxe e execução do comando de diagnóstico | Aprovado |
+| Serviços encerrados, cartão e componentes centrais | Aprovado |
+| Ausência simulada do cartão | Aprovado |
+| Detecção do processo experimental de backup integral PRoot | Aprovado |
+| Relatórios RAM/swap e filesystem | Aprovado |
+| Detecção de serviços com desktop ativo | Aprovado |
+| Cold boot, inicialização automática, splash e bloqueio | Aprovado |
+
+Leitura do diagnóstico durante o backup experimental: RAM total 7,2 GiB, 3,4 GiB usados e 3,8 GiB disponíveis; swap 1,1/3,0 GiB usado; filesystem interno 80/110 G usados e cartão 4,0/117 G usados conforme df. O último relatório de alocação mostrou inconsistência com o tamanho aparente posterior e não constitui teste de capacidade da mídia.
+
+O backup integral Debian reprovou na integridade e não integra o conjunto suportado. Não houve restauração integral, sobrescrita real de configurações, reconstrução em instalação nova ou teste de saúde de serviços. Os resultados correspondem aos scripts testados localmente, não a uma instalação nova da revisão final do repositório.

@@ -275,6 +275,30 @@ Reported device: Galaxy S10+, Android 12, Termux, Debian PRoot and XFCE; 29 Nove
 | Manual invocation of the boot script with an active session | Passed; duplicate rejected |
 | Normal startup, splash and lock screen | Passed |
 | Power Menu restart and shutdown, cleanup records | Passed |
-| Full Android cold boot after integration | Pending |
+| Full Android cold boot after integration | Passed |
 
 These are functional observations, not measured logging latency, sustained throughput or durability under card removal. The repository session script retains its configurable bind rather than the locally tested fixed path; the consolidated repository revision has not been rerun on hardware.
+
+### Configuration backup, diagnostics and regression results
+
+Reported on 29 November 2026 on the same Galaxy S10+:
+
+| Test | Result |
+| --- | --- |
+| GPG loopback encryption/decryption sample | Passed |
+| Standalone Termux configuration backup | Passed integrity validation |
+| Standalone Debian configuration backup | Passed integrity validation |
+| Unified linudex-backup and recovery log | Passed |
+| Matching archive extraction and two representative file comparisons | Passed |
+| Backup rejection during active desktop | Passed |
+| Diagnostic syntax and command invocation | Passed |
+| Services stopped, card and core components | Passed |
+| Simulated card absence | Passed |
+| Experimental PRoot backup process detection | Passed |
+| RAM/swap and filesystem reports | Passed |
+| Active desktop service detection | Passed |
+| Cold boot, automatic startup, splash and lock | Passed |
+
+Diagnostic snapshot during the experimental backup: 7.2 GiB total RAM, 3.4 GiB used, 3.8 GiB available; 1.1/3.0 GiB swap used; internal filesystem 80/110 G used and card 4.0/117 G used as reported by df. The latter allocation report was inconsistent with the later apparent archive size and is not a media-capacity test.
+
+The full Debian backup failed integrity verification and is not included in the supported feature set. No complete restoration, in-place configuration overwrite, fresh-install reconstruction or service-health test was performed. These results refer to the locally tested scripts, not a fresh installation of the final repository revision.
