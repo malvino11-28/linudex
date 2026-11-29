@@ -38,6 +38,7 @@ $SUDO apt install -y \
     python3-gi \
     python3-cairo \
     python3-gi-cairo \
+    python3-pil \
     gir1.2-gtk-3.0 \
     libglib2.0-bin
 
@@ -47,3 +48,10 @@ printf '%s\n' \
     'Termux:X11 must be running on the Android/Termux side before XFCE can open.' \
     'Use the Termux start-linudex.sh script to launch the complete graphical session.' \
     'v0.5.0 XFCE config and helpers must be installed separately; see configs/ and scripts/debian/.'
+
+# Install the user-level authentication and wallpaper modules.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p "$HOME/.local/lib/linudex"
+install -m 644 "$SCRIPT_DIR/lib/lock_auth.py" "$HOME/.local/lib/linudex/"
+install -m 644 "$SCRIPT_DIR/lib/lock_wallpaper.py" "$HOME/.local/lib/linudex/"
+log 'Lock Screen modules installed. Configure a password before enabling startup authentication.'
