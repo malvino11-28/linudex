@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec /data/data/com.termux/files/usr/bin/am start --user 0 -a android.intent.action.MAIN -c android.intent.category.HOME -p com.sec.android.app.desktoplauncher
