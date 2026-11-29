@@ -21,7 +21,7 @@ Este diretório reúne os registros de solução de problemas do Linudex, organi
 | v0.7.0 — Storage Integration | [Problemas da v0.7.0](troubleshooting-v0.7.0.pt.md) | Bind do microSD, identificador incorreto, miniaturas e segurança da migração |
 | v0.8.0 — Desktop Experience & Lifecycle Integration | [Problemas da v0.8.0](troubleshooting-v0.8.0.pt.md) | Termux:Boot, PulseAudio, ciclo de vida da sessão, integração DeX, menu de energia, Cairo, splash screen e autenticação PAM |
 | v0.8.1 — Lock Screen & Authentication | [Problemas da v0.8.1](troubleshooting-v0.8.1.pt.md) | Scrypt, Esc, RAM, benchmarks, wallpapers e recuperação do bloqueio |
-| v0.9.0 — System Reliability & Recovery | [Problemas da v0.9.0](troubleshooting-v0.9.0.pt.md) | Destino dos logs, fallback, rotação e saída legada (etapa de logs) |
+| v0.9.0 — System Reliability & Recovery | [Problemas da v0.9.0](troubleshooting-v0.9.0.pt.md) | Destino dos logs, fallback, rotação, falha de integridade do backup integral, backups criptografados, recuperação seletiva e diagnóstico |
 
 ## Documentação relacionada
 
