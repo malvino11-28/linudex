@@ -5,6 +5,7 @@ set -euo pipefail
 LOG_DIR="$HOME/.linudex/logs"
 LOG_FILE="$LOG_DIR/virgl.log"
 VIRGL_SOCKET="$TMPDIR/.virgl_test"
+PID_FILE="$HOME/.linudex/run/virgl.pid"
 
 log() {
     printf '[Linudex GPU] %s\n' "$1"
@@ -31,7 +32,11 @@ if [ -n "$EXISTING_PID" ]; then
     exit 1
 fi
 
-mkdir -p "$LOG_DIR"
+mkdir -p "$LOG_DIR" "$HOME/.linudex/run"
+
+if [ -S "$VIRGL_SOCKET" ]; then
+    rm -f "$VIRGL_SOCKET"
+fi
 
 log 'Starting VirGL + ANGLE (OpenGL ES)...'
 
@@ -39,6 +44,7 @@ nohup virgl_test_server_android --angle-gl \
     > "$LOG_FILE" 2>&1 < /dev/null &
 
 VIRGL_PID=$!
+printf '%s\n' "$VIRGL_PID" > "$PID_FILE"
 VIRGL_READY=false
 
 for ((attempt=1; attempt<=40; attempt++)); do
