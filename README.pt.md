@@ -75,6 +75,10 @@ Não foram aplicados ajustes globais de GPU, limites térmicos ou energia no And
 
 A versão **v0.7.0** integra um cartão microSD de 128 GB e o armazenamento interno compartilhado do Android ao Debian/XFCE no Galaxy S10+. Um bind opcional do PRoot disponibiliza o cartão em `~/SDStorage`, enquanto `~/AndroidStorage` mantém o acesso aos arquivos internos compartilhados. Downloads, Documents, Pictures, Music e Videos apontam para as pastas correspondentes do Android, sem duplicação contínua ou sincronização. Os dois atalhos de armazenamento receberam miniaturas personalizadas via Tumbler no Thunar, inclusive na barra lateral. Leitura, escrita, exclusão, persistência após reinicialização, compatibilidade com aplicativos e inicialização simulada sem cartão foram validadas no aparelho testado. Não foi necessário root nem mover o Debian. Veja [Software](docs/software.pt.md), [Arquitetura](docs/architecture.pt.md) e [Troubleshooting](docs/troubleshooting/troubleshooting-v0.7.0.pt.md).
 
+## v0.8.0 — Desktop Experience & Lifecycle Integration
+
+A versão **v0.8.0** aprimora a experiência desktop e o ciclo de vida do LinuDex. O XFCE utiliza uma única área de trabalho e o QuickMenu passa a operar por um serviço D-Bus com fallback. A inicialização automática foi restaurada, com bloqueio contra sessões duplicadas, gerenciamento automático do servidor VirGL e cleanup centralizado. A aceleração permanece opcional por aplicativo. O retorno ao DeX preserva a sessão X11; o menu de energia em português reinicia ou encerra somente o ambiente Linux. A splash animada LX permanece visível por pelo menos 11 segundos, com fade-out de 800 ms. APK próprio, bloqueio personalizado e controle físico de energia foram adiados. Consulte [Software](docs/software.pt.md), [Arquitetura](docs/architecture.pt.md), [Benchmarks](docs/benchmarks.pt.md) e [Troubleshooting](docs/troubleshooting/troubleshooting-v0.8.0.pt.md).
+
 ## Arquitetura
 
 ```text

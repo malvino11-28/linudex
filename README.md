@@ -75,6 +75,10 @@ No general Android GPU, thermal or power-limit tweak was introduced: Game Booste
 
 Version **v0.7.0** integrates a 128 GB microSD card and Android shared internal storage into Debian/XFCE on the Galaxy S10+. An optional PRoot bind makes the card available through `~/SDStorage`, while `~/AndroidStorage` retains access to internal shared files. Downloads, Documents, Pictures, Music and Videos now point to the corresponding Android directories, without ongoing duplication or synchronization. The two storage shortcuts received custom Tumbler thumbnails in Thunar, including its sidebar. Read/write/delete, reboot persistence, application compatibility and simulated startup without the card were validated on the tested device. No root or Debian relocation was required. See [Software Setup](docs/software.md), [Architecture](docs/architecture.md) and [Troubleshooting](docs/troubleshooting/troubleshooting-v0.7.0.md).
 
+## v0.8.0 — Desktop Experience & Lifecycle Integration
+
+Version **v0.8.0** improves the LinuDex desktop experience and session lifecycle. XFCE uses one workspace and QuickMenu now uses a D-Bus service with fallback. Automatic startup was restored, with duplicate-session locking, automatic VirGL server management and centralized cleanup. Acceleration remains opt-in per application. Returning to DeX preserves the X11 session; the Portuguese power menu restarts or shuts down only the Linux environment. The animated LX splash remains visible for at least 11 seconds, with an 800 ms fade-out. A custom APK, custom lock screen and physical power controls were deferred. See [Software Setup](docs/software.md), [Architecture](docs/architecture.md), [Benchmarks](docs/benchmarks.md) and [Troubleshooting](docs/troubleshooting/troubleshooting-v0.8.0.md).
+
 ## Architecture
 
 ```text
