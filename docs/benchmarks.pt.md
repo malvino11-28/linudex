@@ -221,3 +221,21 @@ O BOTW apresentou pequena melhora em relação à build anterior, sem atingir jo
 **Excluído — Link's Awakening / LASRecomp oficial:** um teste anterior com a Beta 4 apresentou ~21–24 FPS em áreas externas e 30–33 em interiores, a 25% de resolução interna e usando soulexit PanVK. A Beta 6.1 oficial posterior não iniciou no Android 12 por indisponibilidade de `InputStream.readAllBytes()` (`NoSuchMethodError` em `LASRecompActivity.unpackBuilder`). **Não** integra o conjunto final de quatro jogos. O resultado da Beta 4 não valida a Beta 6.1.
 
 **Conclusões gerais:** o Game Booster não pôde ser acessado para testes; nenhum ganho controlado de FPS por ajuste global do Android foi comprovado. Os benchmarks VirGL do Debian da v0.6.0 utilizam outro caminho gráfico e **não** representam o desempenho desses aplicativos Android. Marcas, binários e recursos dos jogos pertencem aos respectivos titulares.
+
+## v0.8.0 — Inicialização, responsividade e ciclo de vida
+
+| Espera programada após boot_completed | Tempo aproximado observado antes da splash |
+| ---: | ---: |
+| 20 s | 50 s |
+| 10 s | 40 s |
+| 5 s | 30 s |
+| 3 s | Reprovado: comandos não carregaram corretamente |
+
+Redução observada de aproximadamente 40% entre 20 e 5 segundos; a espera programada caiu 75%. Os valores são aproximados, sem protocolo instrumental. A splash posterior tem mínimo de 11 s e fade-out de 800 ms; o tempo total final de boot não foi medido. O XFCE carrega em paralelo.
+
+- Importação GTK no QuickMenu anterior: 0,859 / 0,930 / 0,866 s; média 0,885 s. A abertura após otimização foi percebida como praticamente instantânea, sem medição de latência visual.
+- Serviço QuickMenu: RSS 60.448 e 61.136 KiB (cerca de 59–60 MiB), CPU de 1,5% reportada por ps em uma amostra, não uma medida de idle sustentado.
+- VirGL ocioso: RSS 3.492 KiB (~3,41 MiB), CPU 0,0% reportada por ps. O renderizador padrão permaneceu llvmpipe e virpipe foi validado por aplicativo.
+- Inicialização duplicada, reinicialização, encerramento e ausência de processos/sockets residuais foram validados nos testes relatados. Transições Android/DeX, QuickMenu e splash foram aprovadas qualitativamente.
+
+Não foram realizados novos benchmarks de jogos ou uma medição isolada de impacto do compositor.
