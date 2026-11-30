@@ -260,3 +260,45 @@ Measured on the Galaxy S10+ (Exynos 9820), Debian ARM64/PRoot and XFCE, on Novem
 The first wallpaper benchmark showed 168204 KiB RSS with 15.8% cumulative CPU after ten seconds. The second showed 388248 KiB and 19.3% cumulative CPU. Neither top run yielded per-process samples; these percentages are not idle CPU measurements. The final test used differences in /proc/PID/stat CPU ticks over five-second intervals and VmRSS from /proc/PID/status after ten seconds of warm-up. The same 3840×2160 JPEG was used for the before/after comparison; the optimized pixbuf was 1920×1080, reducing pixel count by 75%. RSS includes other process allocations and shared mappings; no system-wide memory saving or long-term leak-free behavior is established.
 
 Functional tests passed for independent credentials, password change/reset, attempt penalties, random wallpaper fallback, transitions, input capture, duplicate instance exclusion, manual locking and startup handoff. The user reported normal startup and continuous visual transition. The consolidated English-message repository implementation has not been rerun on the physical device.
+
+## v0.9.0 — Event logging functional validation
+
+Reported device: Galaxy S10+, Android 12, Termux, Debian PRoot and XFCE; 29 November 2026. The 128 GB SanDisk Ultra card reported 117 GiB available before backup activity. All six prerequisite commands (flock, stat, date, tee, gzip and mktemp) were available.
+
+| Test | Reported result |
+| --- | --- |
+| Storage selection and simulated missing card | Passed |
+| INFO/WARN/ERROR writes and timestamp | Passed |
+| Rotation at a temporary 128-byte threshold and three historical files | Passed |
+| Raw log preparation | Passed |
+| Ten concurrent writes | Passed |
+| Manual invocation of the boot script with an active session | Passed; duplicate rejected |
+| Normal startup, splash and lock screen | Passed |
+| Power Menu restart and shutdown, cleanup records | Passed |
+| Full Android cold boot after integration | Passed |
+
+These are functional observations, not measured logging latency, sustained throughput or durability under card removal. The repository session script retains its configurable bind rather than the locally tested fixed path; the consolidated repository revision has not been rerun on hardware.
+
+### Configuration backup, diagnostics and regression results
+
+Reported on 29 November 2026 on the same Galaxy S10+:
+
+| Test | Result |
+| --- | --- |
+| GPG loopback encryption/decryption sample | Passed |
+| Standalone Termux configuration backup | Passed integrity validation |
+| Standalone Debian configuration backup | Passed integrity validation |
+| Unified linudex-backup and recovery log | Passed |
+| Matching archive extraction and two representative file comparisons | Passed |
+| Backup rejection during active desktop | Passed |
+| Diagnostic syntax and command invocation | Passed |
+| Services stopped, card and core components | Passed |
+| Simulated card absence | Passed |
+| Experimental PRoot backup process detection | Passed |
+| RAM/swap and filesystem reports | Passed |
+| Active desktop service detection | Passed |
+| Cold boot, automatic startup, splash and lock | Passed |
+
+Diagnostic snapshot during the experimental backup: 7.2 GiB total RAM, 3.4 GiB used, 3.8 GiB available; 1.1/3.0 GiB swap used; internal filesystem 80/110 G used and card 4.0/117 G used as reported by df. The latter allocation report was inconsistent with the later apparent archive size and is not a media-capacity test.
+
+The full Debian backup failed integrity verification and is not included in the supported feature set. No complete restoration, in-place configuration overwrite, fresh-install reconstruction or service-health test was performed. These results refer to the locally tested scripts, not a fresh installation of the final repository revision.

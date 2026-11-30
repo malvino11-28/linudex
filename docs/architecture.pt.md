@@ -397,3 +397,34 @@ A credencial utiliza Scrypt (N=32768, r=8, p=3, salt e hash de 32 bytes, maxmem 
 O carregador limita a maior dimensão a 1920 pixels, renderiza proporcionalmente em cover e pré-calcula o desfoque em até 480 pixels. O wallpaper LX padrão é fallback, não candidato aleatório. A interface usa transição Smoothstep de 230 ms, raio de desfoque 3 e escurecimento de 35% na autenticação. Um fcntl.flock exclusivo impede instâncias simultâneas (código 75).
 
 Não é uma barreira de segurança privilegiada. Clientes X11 e PRoot/Termux compartilham um ambiente sem isolamento equivalente ao Android. O usuário pode encerrar processos, modificar credenciais ou desativar o bloqueio inicial pelo Termux nativo; atalhos Android podem contornar a captura X11. A perda de captura dispara novas tentativas e, se esgotadas, encerra o bloqueio com erro. O logout inicial é uma tentativa de recuperação, sem garantia contra exposição do desktop. O bloqueio nativo Android permanece a proteção principal.
+
+## Logs de eventos — v0.9.0
+
+```text
+Termux:Boot / início manual
+  -> controlador de boot / controlador exclusivo de sessão
+      -> linudex-logger.sh (eventos boot, session)
+          -> linudex-storage.sh (teste de escrita)
+              -> microSD/LinuDex/logs/ (preferencial)
+              -> ~/.linudex/logs/ (fallback)
+          -> ~/.linudex/run/logs/ (flock por categoria)
+```
+
+Nenhum processo residente adicional é introduzido. Cada chamada seleciona o armazenamento e bloqueia a categoria durante rotação e escrita. Uma falha de escrita no cartão gera tentativa interna; timeouts e falhas são tratados em melhor esforço. A interface bruta `prepare` libera seu bloqueio antes da abertura pelo serviço, portanto não deve rotacionar um escritor ativo. Históricos interno e externo são independentes; não há sincronização nem troca de destino ao vivo de descritores brutos abertos. O bloqueio de sessão, ciclo de vida e autenticação existentes são preservados. O armazenamento compartilhado não é um local privado para credenciais.
+
+### Backup de configurações e recuperação
+
+```text
+Termux nativo -> session.lock (exclusivo)
+  -> arquivos selecionados Termux / usuário Debian via PRoot
+  -> TAR + Gzip -> GPG AES-256 -> staging interno privado
+  -> descriptografia + validação Gzip/TAR -> geração/checagem SHA-256
+  -> arquivos com timestamp correspondente em backups/{termux,debian}
+  -> eventos recovery via logger (microSD ou fallback interno)
+```
+
+Os dois arquivos são validados antes da publicação. Movimentos individuais não constituem transação do par; interrupção durante a movimentação final pode deixar um par incompleto. A limpeza EXIT remove staging em saídas normais, sem garantia após encerramento abrupto. O checksum detecta alterações posteriores de bytes, mas não é manifesto assinado; integridade GPG e senha secreta permanecem essenciais. O backup exclui locks de runtime e logs centrais, e não recria pacotes nem a distro. A restauração é manual e seletiva; a extração testada usa staging privado em vez de sobrescrever arquivos ativos. Não há daemon nem política de retenção.
+
+### Relatório de diagnóstico
+
+O utilitário no Termux nativo é acionado sob demanda e não inicia serviços nem escreve logs. Verifica presença de processos com pgrep, comando de status do monitor, caminhos executáveis, acessibilidade do cartão, disponibilidade de comandos e relatórios free/df. Detecta apenas o comando experimental de backup integral PRoot. Não há monitoramento contínuo, recuperação automática ou teste de saúde dos serviços.

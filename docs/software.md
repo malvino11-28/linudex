@@ -523,3 +523,81 @@ exit
 ```
 
 Remove the marker inside Debian after recovery to re-enable startup authentication. Consult `/tmp/runtime-linudex/linudex-splash.log` for handoff diagnostics. For a missing credential, configure it using --setup before re-enabling. This lock is limited to ordinary interaction with the X11 session; native Android lock remains necessary. See [Troubleshooting v0.8.1](troubleshooting/troubleshooting-v0.8.1.md).
+
+## 22. System Reliability & Recovery — v0.9.0
+
+### Centralized event logs
+
+The native Termux storage selector reads `~/.linudex/sdcard.path` or a nonempty `LINUDEX_SDCARD_PATH` override. It creates and probes the destination by writing and deleting a temporary file. Logs prefer `<microSD>/LinuDex/logs/` and fall back to `~/.linudex/logs/`. The selector can also prepare the backups directory; this section does not establish backup or restore validation.
+
+Install the storage and logger utilities before updating the boot and session controllers; see [Scripts](../scripts/README.md) and [Configurations](../configs/README.md). The boot delay remains five seconds after Android reports boot completion. Boot events go to `boot.log`; session lifecycle, duplicate requests, service startup and cleanup events go to `session.log`. Each structured line records local time, INFO/WARN/ERROR, category and message.
+
+```bash
+# Native Termux
+LOG_DIR=$(~/.linudex/bin/linudex-storage.sh logs)
+tail -n 40 "$LOG_DIR/session.log"
+cat "$LOG_DIR/boot.log"
+# If the card was absent or writing failed:
+ls -l ~/.linudex/logs/
+```
+
+Rotation occurs before a write if the current file has reached 2 MiB, retaining .1 through .3. The threshold is not a hard cap. Locks are local to Termux; a failed structured log write does not abort the integrated session scripts. Boot keeps the existing unrotated `~/linudex-boot.log` for raw controller output and fallback; a failure opening that raw redirection can still prevent boot execution. VirGL, monitor, PulseAudio, X11 and splash outputs keep their previous destinations. Raw log preparation is implemented but not integrated into these services. Card removal during active writes is not validated; no automatic migration of historical files is performed. Do not log credentials.
+
+On 29 November 2026 the user reported passing storage selection, simulated absence, logger rotation, severity, concurrent writes, raw preparation, manual boot-script invocation, normal startup, duplicate exclusion, restart and shutdown. The full Android cold boot regression subsequently passed. See [Troubleshooting](troubleshooting/troubleshooting-v0.9.0.md).
+
+### Encrypted configuration backup and selective restoration
+
+Install the utility using [Scripts](../scripts/README.md). Stop LinuDex and all other Debian sessions before running `linudex-backup` from native Termux. The session lock rejects active desktop sessions. Supply and confirm one password. The script archives selected existing paths, compresses with Gzip, encrypts with GPG AES-256 and checks decryption, Gzip/TAR and SHA-256 before moving both matching archives and checksums into `~/.linudex/backups/termux/` and `~/.linudex/backups/debian/`. The microSD is not used for the backup payload; recovery events use the existing logger. See [Configurations](../configs/README.md) for the selection. The backup includes the encrypted lock credential but excludes the startup-lock bypass marker. No complete distro, package installation, personal documents, games or private wallpaper collection is backed up.
+
+#### Non-destructive restoration test
+
+Run the following in native Termux with LinuDex stopped, using only trusted archives created by the utility. It selects the latest Termux archive and requires a matching Debian timestamp; if it is an unmatched older manual archive, select the matching pair explicitly instead. It extracts both into private temporary directories, compares two representative scripts and removes the temporary data on exit. Comparisons assume the original scripts have not changed since backup.
+
+```bash
+(
+    set -euo pipefail
+    umask 077
+    BASE="$HOME/.linudex"
+    flock -n 9 || exit 1
+    shopt -s nullglob
+    FILES=("$BASE"/backups/termux/termux-*.tar.gz.gpg)
+    [ "${#FILES[@]}" -gt 0 ]
+    TERMUX_FILE="${FILES[-1]}"
+    DATE=$(basename "$TERMUX_FILE")
+    DATE="${DATE#termux-}"
+    DATE="${DATE%.tar.gz.gpg}"
+    DEBIAN_FILE="$BASE/backups/debian/debian-config-$DATE.tar.gz.gpg"
+    [ -f "$DEBIAN_FILE" ]
+    STAGING=$(mktemp -d "$BASE/.restore-test-XXXXXX")
+    trap 'unset PASSWORD; rm -rf -- "$STAGING"' EXIT
+    mkdir -p "$STAGING/termux" "$STAGING/debian"
+    read -r -s -p "Backup password: " PASSWORD
+    echo
+    restore_test() {
+        local file="$1" destination="$2"
+        (cd "$(dirname "$file")"; sha256sum -c "$(basename "$file").sha256")
+        gpg --batch --pinentry-mode loopback --passphrase-fd 3 \
+            --no-symkey-cache --decrypt "$file" 3<<< "$PASSWORD" |
+            gzip -dc |
+            tar --ignore-zeros --no-same-owner -xf - -C "$destination"
+    }
+    restore_test "$TERMUX_FILE" "$STAGING/termux"
+    restore_test "$DEBIAN_FILE" "$STAGING/debian"
+    unset PASSWORD
+    cmp "$HOME/start-linudex.sh" "$STAGING/termux/start-linudex.sh"
+    proot-distro login linudex --user linudex -- /bin/bash -c \
+        'cat "$HOME/.local/bin/linudex-desktop-start"' > "$STAGING/debian-original"
+    cmp "$STAGING/debian-original" "$STAGING/debian/.local/bin/linudex-desktop-start"
+    echo "Restoration test: OK"
+) 9>"$HOME/.linudex/run/session.lock"
+```
+
+#### Manual selective recovery
+
+Use the same checksum and decrypt/extract steps with a private staging directory that you retain for inspection (omit the automatic cleanup only for that deliberate recovery). Verify the archive paths and review the extracted files before copying anything. Keep LinuDex and all Debian sessions stopped. Save the current versions separately; restore only individually selected files into the corresponding native Termux home or Debian user's home, not the entire archive over a running installation. Transfer Debian files through a private staging directory explicitly accessible to PRoot, and copy them as the Debian user, preserving required executable permissions. Do not blindly follow archived symlinks or overwrite credentials, startup scripts or autostart settings without inspection. Recreate command symlinks and run syntax checks as described in Scripts. Re-enable startup authentication only after checking the restored credential. Remove decrypted staging files after inspection. This is manual guidance, not a tested in-place or fresh-install restoration.
+
+Store encrypted copies and their checksums on separate trusted media and keep the password separately. Internal copies do not protect against loss of the device. The full PRoot backup was rejected after integrity failures; see [Troubleshooting](troubleshooting/troubleshooting-v0.9.0.md).
+
+### System diagnostics
+
+Install and invoke `linudex-diagnostics` from native Termux (see [Scripts](../scripts/README.md)). The read-only report lists PulseAudio, Termux:X11, VirGL + ANGLE, Android Monitor and XFCE session; card accessibility; core script executability; backup tools and the experimental full PRoot backup process; RAM/swap and disk use. STOPPED is normal when the desktop is inactive. Run again in another Termux session with XFCE active. An invalid `LINUDEX_SDCARD_PATH=/storage/0000-0000` override simulates card absence. Process presence is not a health probe; card accessibility does not establish media reliability or writability. The Debian Backup line does not detect `linudex-backup`. The reported active-session and cold boot regressions passed on 29 November 2026.
