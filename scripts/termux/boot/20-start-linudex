@@ -1,13 +1,41 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-exec >> "$HOME/linudex-boot.log" 2>&1
+LOGGER="$HOME/.linudex/bin/linudex-logger.sh"
+LEGACY_LOG="$HOME/linudex-boot.log"
 
-printf '[%s] Starting Linudex boot script.\n' "$(date)"
-termux-wake-lock
+log() {
+    local level="$1"
+    shift
 
-while [ "$(getprop sys.boot_completed)" != "1" ]; do
-    sleep 1
+    if ! "$LOGGER" write boot "$level" "$@"; then
+        printf '[%s] [%s] [boot] %s\n' \
+            "$(date '+%Y-%m-%d %H:%M:%S')" \
+            "$level" "$*" >> "$LEGACY_LOG" || true
+    fi
+
+    return 0
+}
+
+log INFO "Starting LinuDex boot script."
+
+if termux-wake-lock; then
+    log INFO "Wake lock acquired."
+else
+    log WARN "Failed to acquire wake lock."
+fi
+
+log INFO "Waiting for Android boot completion."
+
+until [ "$(getprop sys.boot_completed 2>/dev/null)" = "1" ]; do
+    sleep 2
 done
 
+log INFO "Android boot completed."
+
+log INFO "Waiting 5 seconds for graphical environment."
+
 sleep 5
-exec "$HOME/start-linudex.sh"
+
+log INFO "Starting LinuDex."
+
+exec "$HOME/start-linudex.sh" >> "$LEGACY_LOG" 2>&1

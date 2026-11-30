@@ -562,3 +562,58 @@ done
 The updated starter requires a configured credential unless the user creates `~/.config/linudex/disable-startup-lock`. Recovery: stop the session from native Termux, log into Debian without DISPLAY, use `lock_auth.py --reset` or create the disable marker; remove the marker to re-enable startup authentication. The DISPLAY check only discourages accidental use, not unauthorized access. See [Software Setup](../docs/software.md). Never publish the credential file, cache, backups or private wallpaper collection.
 
 Normal execution (or `--lock`) has no timeout; `--preview`, `--test-auth` and `--test-lock` retain the 180-second development timeout. Exit 0 indicates successful authentication in definitive mode; 75 means duplicate instance. A failed input grab exits nonzero. The startup splash waits for a pipe notification before fading and requests logout if the lock fails. This is an X11 session convenience lock, not Android-level security.
+
+## Centralized event logging — v0.9.0
+
+| Script | Purpose |
+| --- | --- |
+| `termux/linudex-storage.sh` | Select writable microSD or internal storage for logs/backups |
+| `termux/linudex-logger.sh` | Timestamped INFO/WARN/ERROR events and rotation; prepare raw log paths |
+| `termux/boot/20-start-linudex` | Boot events, with legacy log as fallback |
+| `termux/start-linudex.sh`, `termux/linudex-session-loop.sh`, `termux/start-linudex-session.sh` | Session lifecycle events |
+
+In native Termux, save work, stop LinuDex and back up the existing scripts outside the boot directory before installing. Keep only one active LinuDex boot script; the extensionless entry is canonical. Install from the repository root:
+
+```bash
+mkdir -p ~/.linudex/bin ~/.linudex/run
+install -m 700 scripts/termux/linudex-storage.sh ~/.linudex/bin/
+install -m 700 scripts/termux/linudex-logger.sh ~/.linudex/bin/
+# Replace with the real microSD volume path; omit if no card is used.
+printf '%s\n' '/storage/XXXX-XXXX' > ~/.linudex/sdcard.path
+for script in start-linudex.sh linudex-session-loop.sh start-linudex-session.sh; do
+    install -m 700 "scripts/termux/$script" "$HOME/$script"
+done
+install -m 700 scripts/termux/boot/20-start-linudex ~/.termux/boot/20-start-linudex
+```
+
+The repository session script retains its existing `LINUDEX_SDCARD_PATH` bind configuration; preserve the working bind on your device. The selector reads `sdcard.path` independently, unless overridden by a nonempty environment variable. Do not publish private logs or credentials.
+
+Run `~/.linudex/bin/linudex-logger.sh write logger-test INFO "test"` and check the selected directory (use `linudex-storage.sh logs`). Use `LINUDEX_SDCARD_PATH=/storage/0000-0000` to simulate an absent card. Rotation starts before a write when the current file reaches 2 MiB; three previous generations are retained. `LINUDEX_LOG_MAX_BYTES` can override the threshold for tests. `prepare` is reserved for raw service output and must only be called when the corresponding writer is inactive. The integrated categories are boot and session only; individual service output and the unrotated legacy boot log remain separate.
+
+## Encrypted configuration backup — v0.9.0
+
+`termux/linudex-backup.sh` creates matching Termux and Debian configuration archives in native Termux. Stop the desktop and other Debian sessions before running it. Install GnuPG, tar, gzip, coreutils and util-linux (flock) alongside PRoot-Distro. Install from the repository root (if the symlink already exists, verify its target):
+
+```bash
+mkdir -p ~/.linudex/bin
+install -m 700 scripts/termux/linudex-backup.sh ~/.linudex/bin/
+bash -n ~/.linudex/bin/linudex-backup.sh
+ln -s "$HOME/.linudex/bin/linudex-backup.sh" "$PREFIX/bin/linudex-backup"
+linudex-backup
+```
+
+Enter and confirm the backup password. Both archives use Gzip and GPG AES-256; decrypt/TAR checks and SHA-256 verification precede publication from a temporary staging directory. Files go to `~/.linudex/backups/{termux,debian}/` only, never the card; status is recorded in `recovery.log`. Copy the encrypted pairs and checksum files to trusted external storage and retain the password separately. This is not a complete distro backup. See [Software setup](../docs/software.md) for selective restoration.
+
+## System diagnostics — v0.9.0
+
+`termux/linudex-diagnostics.sh` reports service presence, configured card accessibility, executable components, backup prerequisites, experimental PRoot full-backup process presence, RAM/swap and filesystem space. Install from the repository root:
+
+```bash
+mkdir -p ~/.linudex/bin
+install -m 700 scripts/termux/linudex-diagnostics.sh ~/.linudex/bin/
+bash -n ~/.linudex/bin/linudex-diagnostics.sh
+ln -s "$HOME/.linudex/bin/linudex-diagnostics.sh" "$PREFIX/bin/linudex-diagnostics"
+linudex-diagnostics
+```
+
+Run in native Termux while the desktop is stopped or from a second Termux session when it is active. `LINUDEX_SDCARD_PATH=/storage/0000-0000 linudex-diagnostics` simulates absence. STOPPED is normal for an inactive desktop; the Debian Backup line detects only `proot-distro backup`, not the configuration backup utility. AVAILABLE for the card is an accessibility check, not a write or media-integrity test. The report is read-only and is not a service-health guarantee.

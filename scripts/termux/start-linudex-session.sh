@@ -11,9 +11,25 @@ PULSE_SERVER_ADDRESS="${LINUDEX_PULSE_SERVER:-tcp:127.0.0.1}"
 SDCARD_PATH="${LINUDEX_SDCARD_PATH:-}"
 SDCARD_MOUNT="/mnt/linudex-sd"
 STORAGE_ARGS=()
+LOGGER="$HOME/.linudex/bin/linudex-logger.sh"
 
 log() {
-	printf '[Linudex] %s\n' "$1"
+    local message="$1"
+    local level="INFO"
+
+    case "$message" in
+        Warning:*)
+            level="WARN"
+            ;;
+
+        Error:*)
+            level="ERROR"
+            ;;
+    esac
+
+    printf '[Linudex] %s\n' "$message" || true
+
+    "$LOGGER" write session "$level" "$message" || true
 }
 
 cleanup() {
@@ -69,7 +85,7 @@ trap 'exit 143' TERM
 
 for command_name in termux-x11 proot-distro pulseaudio; do
 	if ! command -v "$command_name" >/dev/null 2>&1; then
-		printf '[Linudex] Error: required command not found: %s\n' "$command_name" >&2
+		log "Error: required command not found: $command_name"
 		exit 1
 	fi
 done
