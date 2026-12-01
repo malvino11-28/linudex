@@ -115,11 +115,17 @@ Os caminhos de compatibilidade x86-64 utilizam Box64 e uma ponte gráfica opcion
 
 ## Estado atual
 
-A etapa de confiabilidade e recuperação v0.9.0 conclui o trabalho funcional planejado antes da v1.0.0. A próxima etapa concentra-se em testes finais de regressão, preparação do lançamento e correções críticas. As versões v1.0.x ficam reservadas à manutenção; um APK próprio de inicialização está planejado para depois da v1.0.0 (provisoriamente v1.1.0). Não há validação de restauração integral da distro nem garantia de confiabilidade do microSD.
+O LinuDex está em fase de validação em uso cotidiano para o lançamento da v1.0.0. A prioridade é corrigir problemas de estabilidade, desempenho e usabilidade, além de revisar a documentação.
 
-O ambiente para uso diário estabelecido na v0.2.1 permanece como base estável. A v0.3.0 acrescenta uma camada experimental de compatibilidade x86/x86-64; seus resultados de jogos são limitados e estão documentados, sem promessa de desempenho adequado.
+O ambiente atual reúne Debian 13 ARM64 e XFCE personalizado, inicialização automática, controle do ciclo de vida da sessão, integração Android/DeX, áudio via PulseAudio, aceleração VirGL + ANGLE opcional por aplicativo, armazenamento interno compartilhado e microSD de 128 GB, tela de bloqueio, logs estruturados, diagnóstico e backups criptografados de configurações.
 
-A v0.4.0 dispõe de gabinete, hub, vídeo, extensão de áudio e refrigeração ativa em funcionamento na montagem testada. O monitor dedicado ainda não foi adquirido, mas o HDMI foi validado com uma tela existente. A alimentação dos fans funcionou nos testes práticos, porém a confirmação instrumental do perfil de 12 V, polaridade e corrente continua pendente; o carregador apresentou chiado discreto em algumas condições de baixa carga. Os dados térmicos devem ser interpretados como comparações preliminares.
+Samsung Internet é o navegador principal; Chromium permanece destinado a usos específicos, com limitações de sandbox e reprodução de vídeo ainda em avaliação. A compatibilidade x86-64 é experimental. A restauração integral da distro não foi validada.
+
+A montagem utiliza gabinete compacto, hub USB-C, refrigeração ativa e monitor dedicado Tronos TRS22WR-75 Full HD, validado via HDMI com DeX. O custo incremental é de **R$ 872,05** (R$ 595,54 sem monitor), excluindo o smartphone já possuído. As medições elétricas dos fans continuam pendentes.
+
+As versões v1.0.x ficam reservadas à manutenção; o APK próprio de inicialização está planejado para depois da v1.0.0.
+
+A imagem abaixo registra o desktop das primeiras etapas do projeto, não a interface atual.
 
 <p align="center">
   <img src="images/screenshots/linudex-v0.2-desktop.png"
@@ -170,13 +176,16 @@ linudex/
 ├── images/
 │   ├── benchmarks/
 │   ├── build/
-│   └── screenshots/
+│   ├── diagrams/
+│   ├── icons/
+│   ├── screenshots/
+│   └── wallpapers/
 ├── scripts/
 ├── configs/
 └── bom/
 ```
 
-Todo documento Markdown possui uma contraparte em português usando o sufixo `*.pt.md`.
+Os principais documentos possuem uma contraparte em português usando o sufixo `*.pt.md`; os diagramas compartilhados não são duplicados.
 
 ## Organização das imagens
 
@@ -185,6 +194,9 @@ Use as pastas de imagens conforme a finalidade:
 - `images/build/` — progresso da montagem física, gabinete, hub e refrigeração.
 - `images/screenshots/` — capturas do DeX, Termux, Debian e XFCE.
 - `images/benchmarks/` — capturas e gráficos dos benchmarks.
+- `images/diagrams/` — diagramas técnicos compartilhados.
+- `images/icons/` — identidade visual.
+- `images/wallpapers/` — papéis de parede.
 
 Evite colocar capturas diretamente em `docs/`; a documentação deve referenciar o arquivo correspondente dentro de `images/`.
 
