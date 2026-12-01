@@ -12,6 +12,6 @@ flowchart LR
         P --> J
     end
     C["Multiport charger"] -->|"Hub PD input"| H
-    H -->|"HDMI, 2 m cable"| M["Existing PC monitor"]
+    H -->|"HDMI, 2 m cable"| M["Tronos TRS22WR-75 — Full HD"]
     H -->|"USB-A"| R["Wireless kit USB receiver"]
 ```

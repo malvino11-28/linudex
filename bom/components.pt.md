@@ -2,7 +2,7 @@
 
 [English](components.md)
 
-Esta lista de materiais (BOM) registra os componentes adquiridos para a integração física do Linudex v0.4.0, suas funções, o estado de validação e os respectivos custos. A montagem utiliza um Samsung Galaxy S10+ já possuído, portanto o valor do aparelho não integra o gasto incremental documentado.
+Esta lista de materiais (BOM) registra os componentes adquiridos para a montagem física e expansões do LinuDex, suas funções, o estado de validação e os respectivos custos. A montagem utiliza um Samsung Galaxy S10+ já possuído, portanto o valor do aparelho não integra o gasto incremental documentado.
 
 ## Dispositivo principal
 
@@ -26,13 +26,14 @@ Esta lista de materiais (BOM) registra os componentes adquiridos para a integra�
 | Extensão de áudio P2 3,5 mm — 50 cm           | Saída de áudio acessível na traseira do gabinete                           | **Opcional**  | Adquirida, instalada e testada                                         |  R$ 22,71 |
 | Cabo HDMI — 2 m                               | Conexão do hub a uma tela externa                                          | Montagem v0.4 | Adquirido e testado                                                    |  R$ 32,90 |
 | microSD SanDisk Ultra — 128 GB, até 120 MB/s anunciados | Armazenamento secundário no slot do celular | **Opcional** | Adquirido, instalado e validado na v0.7.0 | R$ 16,49 |
+| Monitor Tronos TRS22WR-75 — 21,5 pol. Full HD | Tela dedicada; 75 Hz e 5 ms anunciados; HDMI/VGA | Montagem atual | Adquirido e validado via HDMI com DeX | R$ 276,51 |
 
 A classificação **opcional** indica que o item não é necessário ao funcionamento básico do Linudex; ainda assim, ele integra a montagem física documentada.
 
 ## Links dos anúncios de compra
 
 Os valores correspondem aos preços efetivamente pagos
-durante a montagem da v0.4.0. Os anúncios podem sofrer
+durante o projeto. Os anúncios podem sofrer
 alterações de preço, disponibilidade ou especificações.
 
 | Componente                                                                                                                                                                                                                                                                                                                                                 | Quantidade |     Total |
@@ -49,21 +50,17 @@ alterações de preço, disponibilidade ou especificações.
 | [ZEIN 12V PD Gatilhos Entrada USB C 5 5X2 1Mm Barris Plugues Interruptores Alimentação Linha Para Roteador](https://shopee.com.br/ZEIN-12V-PD-Gatilhos-Entrada-USB-C-5-5X2-1Mm-Barris-Plugues-Interruptores-Alimenta%C3%A7%C3%A3o-Linha-Para-Roteador-i.1502293884.51367808044)                                                                            |     1      |  R$ 17,59 |
 | Cabo HDMI — 2 m                                                                                                                                                                                                                                                                                                                                            |     1      |  R$ 32,90 |
 
-## Periféricos e expansões não adquiridos
-
-| Componente                                    | Finalidade                  | Situação                       |
-| --------------------------------------------- | --------------------------- | ------------------------------ |
-| Monitor dedicado Full HD (1920×1080) com HDMI | Tela própria para o Linudex | Não adquirido                  |
+[Anúncio do monitor](https://shopee.com.br/Monitor-LED-21.5-Tronos-TRS22WR-75-Full-HD-75Hz-5ms-HDMI-VGA-Preto-i.500550748.58262234424) — R$ 276,51.
 
 ## Custos
 
 | Indicador                                             |             Valor |
 | ----------------------------------------------------- | ----------------: |
-| Componentes adquiridos — total incremental            |     **R$ 595,54** |
+| Componentes adquiridos — total incremental            |     **R$ 872,05** |
 | Parcela correspondente aos itens opcionais adquiridos |         R$ 353,80 |
-| Parcela correspondente aos demais itens adquiridos    |         R$ 241,74 |
+| Parcela correspondente aos demais itens adquiridos    |         R$ 518,25 |
 | Smartphone já possuído                                | Não contabilizado |
-| Monitor dedicado ainda não comprado                   | Não contabilizado |
+| Custo incremental sem monitor | R$ 595,54 |
 
 Custos de materiais de fixação reaproveitados e de itens sem preço informado não foram estimados.
 

@@ -36,7 +36,7 @@ Previously documented desktop tests recorded **battery** temperatures between **
 
 Version v0.4.0 integrates the device into a **Brothers Repair Nano mini enclosure**. The goal is to house the smartphone, hub and wiring neatly while keeping external interfaces accessible and preparing active airflow.
 
-The build uses an 8-in-1 USB-C hub, USB-C extension, 3.5 mm audio extension, HDMI cable, input peripherals and two 80 mm fans. A dedicated monitor has not yet been purchased; a monitor from the user's PC is being used temporarily.
+The build uses an 8-in-1 USB-C hub, USB-C extension, 3.5 mm audio extension, HDMI cable, input peripherals and two 80 mm fans. A PC monitor was initially used; the current build uses a dedicated Tronos TRS22WR-75.
 
 ## Connectivity and USB-C hub
 
@@ -64,7 +64,7 @@ The original S10+ mounting orientation placed the power button against an intern
 
 A **USB-C male-to-female extension cable** allowed the phone to be mounted in the reverse orientation while preserving a working connection to the hub and Samsung DeX. The Power button is now clear; however, the volume and Bixby buttons may still be partly pressed. This should be monitored and corrected if it causes unintended inputs.
 
-The adjustment addresses this particular enclosure geometry and is not a general requirement for Linudex. Details of the mechanical constraint will be recorded in the v0.4.0 [Troubleshooting](troubleshooting/README.md).
+The adjustment addresses this particular enclosure geometry and is not a general requirement for Linudex. Details of the mechanical constraint are recorded in the v0.4.0 [Troubleshooting](troubleshooting/troubleshooting-v0.4.0.md).
 
 ![Phone positioning comparison](../images/build/s10-position.png)
 
@@ -115,7 +115,11 @@ See [Benchmarks](benchmarks.md) for the full table. The present dual-exhaust arr
 
 ## Video and peripherals
 
-The hub provides HDMI output to an external monitor. The **2 m HDMI cable has already been purchased and tested successfully** using a monitor from the user's PC. Video output is therefore functional even though a dedicated monitor has not yet been purchased.
+The 2 m HDMI cable connects the hub to a dedicated **Tronos TRS22WR-75**, purchased for R$ 276.51. The 21.5-inch LED monitor supports Full HD (1920×1080), advertised 75 Hz and 5 ms, HDMI and VGA. Samsung DeX worked via HDMI; the actual refresh rate was not measured.
+
+Two Full HD monitors worked in testing, whereas one 1600×900 monitor did not. The cause was not established; this does not demonstrate universal incompatibility at that resolution. Full HD is recommended based on the tested setup.
+
+[Purchase listing](https://shopee.com.br/Monitor-LED-21.5-Tronos-TRS22WR-75-Full-HD-75Hz-5ms-HDMI-VGA-Preto-i.500550748.58262234424).
 
 The wireless keyboard and mouse kit is in use; the hub also supports wired USB input devices. Its SD and microSD slots are available; the v0.7.0 expansion instead uses a microSD inserted into the phone.
 
@@ -124,7 +128,7 @@ The wireless keyboard and mouse kit is in use; the hub also supports wired USB i
 - Measure actual fan supply voltage, polarity and current using appropriate equipment (planned for a later stage).
 - Optionally repeat thermal tests under controlled ambient and starting temperatures.
 
-A dedicated monitor is not required to complete the physical integration: HDMI output has already been validated using an existing display. A later monitor purchase can be documented without retroactively changing v0.4.0 measurements.
+The dedicated display is now installed; earlier measurements remain historical. The fans have continued operating without reported failures, but instrumented voltage, polarity and current verification remains pending.
 
 Component costs are recorded in the [bill of materials](../bom/components.md).
 

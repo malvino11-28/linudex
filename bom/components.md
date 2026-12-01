@@ -2,7 +2,7 @@
 
 [Português](components.pt.md)
 
-This bill of materials (BOM) records the components purchased for the physical integration of Linudex v0.4.0, their purposes, validation status and costs. The build uses an already-owned Samsung Galaxy S10+, so the phone's value is excluded from the documented incremental spending.
+This bill of materials (BOM) records the components purchased for the physical build and expansions of LinuDex, their purposes, validation status and costs. The build uses an already-owned Samsung Galaxy S10+, so the phone's value is excluded from the documented incremental spending.
 
 ## Main device
 
@@ -26,12 +26,13 @@ This bill of materials (BOM) records the components purchased for the physical i
 | 3.5 mm audio extension — 50 cm           | Accessible rear audio jack                                                   | **Optional**   | Purchased, installed and tested                                  |  R$ 22.71 |
 | HDMI cable — 2 m                         | Video connection from the hub to an external display                         | v0.4 build     | Purchased and tested                                             |  R$ 32.90 |
 | SanDisk Ultra microSD — 128 GB, up to 120 MB/s advertised | Secondary storage in phone slot | **Optional** | Purchased, installed and validated in v0.7.0 | R$ 16.49 |
+| Tronos TRS22WR-75 monitor — 21.5-inch Full HD | Dedicated display; advertised 75 Hz and 5 ms; HDMI/VGA | Current build | Purchased and validated via HDMI with DeX | R$ 276.51 |
 
-**Optional** means the component is not required for the basic operation of Linudex, although it is part of this documented physical build. Exact product models and purchase links will be added after the product listings are reviewed.
+**Optional** means the component is not required for the basic operation of Linudex, although it is part of this documented physical build.
 
 ## Purchase Links
 
-The prices listed below reflect the amounts actually paid for the components during the v0.4.0 build. Product listings may change in price, availability, or specifications over time.
+The prices listed below reflect the amounts actually paid for the components during the project. Product listings may change in price, availability, or specifications over time.
 
 | Component                                                                                                                                                                                                                         | Quantity |     Total |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------: | --------: |
@@ -47,21 +48,17 @@ The prices listed below reflect the amounts actually paid for the components dur
 | [ZEIN USB-C PD 12 V Trigger Cable to DC5521 Barrel Connector](https://shopee.com.br/ZEIN-12V-PD-Gatilhos-Entrada-USB-C-5-5X2-1Mm-Barris-Plugues-Interruptores-Alimenta%C3%A7%C3%A3o-Linha-Para-Roteador-i.1502293884.51367808044) |    1     |  R$ 17,59 |
 | HDMI Cable — 2 m                                                                                                                                                                                                                  |    1     |  R$ 32,90 |
 
-## Peripherals and expansions not purchased
-
-| Component                                  | Purpose                   | Status                  |
-| ------------------------------------------ | ------------------------- | ----------------------- |
-| Dedicated Full HD (1920×1080) HDMI monitor | Dedicated Linudex display | Not purchased           |
+[Monitor purchase listing](https://shopee.com.br/Monitor-LED-21.5-Tronos-TRS22WR-75-Full-HD-75Hz-5ms-HDMI-VGA-Preto-i.500550748.58262234424) — R$ 276,51.
 
 ## Costs
 
 | Metric                                            |        Amount |
 | ------------------------------------------------- | ------------: |
-| Purchased components — total incremental spending | **R$ 595.54** |
+| Purchased components — total incremental spending | **R$ 872.05** |
 | Portion corresponding to purchased optional items |     R$ 353.80 |
-| Portion corresponding to other purchased items    |     R$ 241.74 |
+| Portion corresponding to other purchased items    |     R$ 518.25 |
 | Already-owned smartphone                          |  Not included |
-| Dedicated monitor not yet purchased               |  Not included |
+| Incremental spending without monitor | R$ 595.54 |
 
 Costs for reused mounting supplies or materials with no reported price have not been estimated.
 

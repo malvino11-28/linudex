@@ -36,7 +36,7 @@ Os testes de desktop documentados anteriormente registraram temperaturas **da ba
 
 A fase v0.4.0 integra o aparelho a um **mini gabinete Nano da Brothers Repair**. O objetivo é reunir o smartphone, o hub e a fiação de maneira organizada, mantendo as interfaces externas acessíveis e preparando um fluxo de ar ativo.
 
-A montagem incorpora um hub USB-C 8 em 1, extensor USB-C, extensão de áudio P2, cabo HDMI, periféricos de entrada e dois fans de 80 mm. O monitor dedicado ainda não foi comprado; um dos monitores do PC está sendo utilizado temporariamente.
+A montagem incorpora um hub USB-C 8 em 1, extensor USB-C, extensão de áudio P2, cabo HDMI, periféricos de entrada e dois fans de 80 mm. Inicialmente foi usado um monitor do PC; a montagem atual utiliza um Tronos TRS22WR-75 dedicado.
 
 ## Conectividade e hub USB-C
 
@@ -115,7 +115,11 @@ Confira a tabela completa em [Benchmarks](benchmarks.pt.md). A configuração at
 
 ## Vídeo e periféricos
 
-O hub fornece saída HDMI para monitor externo. O **cabo HDMI de 2 metros já foi adquirido e testado com sucesso**, utilizando temporariamente um dos monitores do PC. Portanto, a saída de vídeo da montagem está funcional, mesmo sem monitor dedicado.
+O cabo HDMI de 2 m conecta o hub ao monitor dedicado **Tronos TRS22WR-75**, adquirido por R$ 276,51. A tela LED de 21,5 polegadas possui resolução Full HD (1920×1080), 75 Hz e 5 ms anunciados, HDMI e VGA. O Samsung DeX funcionou via HDMI; a frequência efetiva não foi medida.
+
+Dois monitores Full HD funcionaram nos testes, enquanto um monitor 1600×900 não funcionou. A causa não foi determinada; isso não demonstra incompatibilidade universal com essa resolução. Recomenda-se Full HD com base na montagem testada.
+
+[Anúncio de compra](https://shopee.com.br/Monitor-LED-21.5-Tronos-TRS22WR-75-Full-HD-75Hz-5ms-HDMI-VGA-Preto-i.500550748.58262234424).
 
 O kit de teclado e mouse sem fio está em uso; o hub também permite periféricos USB com fio. Os leitores SD e microSD estão disponíveis no hub; a expansão da v0.7.0 utiliza um microSD inserido no celular.
 
@@ -124,7 +128,7 @@ O kit de teclado e mouse sem fio está em uso; o hub também permite periférico
 - Medir com instrumento adequado a tensão efetiva, a polaridade e o consumo na linha dos fans (programado para uma etapa futura).
 - Realizar eventual repetição dos testes térmicos em condições ambientais e temperaturas iniciais controladas.
 
-A ausência de monitor próprio não impede o fechamento da integração física: a saída HDMI já foi testada com um monitor emprestado do setup existente. Uma aquisição posterior pode ser documentada sem alterar retroativamente os resultados da v0.4.0.
+O monitor dedicado está instalado; as medições anteriores permanecem históricas. Os fans continuam funcionando sem falhas relatadas, mas a verificação instrumental de tensão, polaridade e corrente permanece pendente.
 
 Os custos dos componentes estão na [lista de materiais](../bom/components.pt.md).
 
