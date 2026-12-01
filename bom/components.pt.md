@@ -49,8 +49,7 @@ alterações de preço, disponibilidade ou especificações.
 | [KOKO DC5521 Para 4Pin PWM 4Pins Computador PC Roteador Ventilador Cabo Adaptador De Alimentação 12V 20CM](https://shopee.com.br/KOKO-DC5521-Para-4Pin-PWM-4Pins-Computador-PC-Roteador-Ventilador-Cabo-Adaptador-De-Alimenta%C3%A7%C3%A3o-12V-20CM-i.1053709299.42483640967)                                                                              |     1      |  R$ 18,58 |
 | [ZEIN 12V PD Gatilhos Entrada USB C 5 5X2 1Mm Barris Plugues Interruptores Alimentação Linha Para Roteador](https://shopee.com.br/ZEIN-12V-PD-Gatilhos-Entrada-USB-C-5-5X2-1Mm-Barris-Plugues-Interruptores-Alimenta%C3%A7%C3%A3o-Linha-Para-Roteador-i.1502293884.51367808044)                                                                            |     1      |  R$ 17,59 |
 | Cabo HDMI — 2 m                                                                                                                                                                                                                                                                                                                                            |     1      |  R$ 32,90 |
-
-[Anúncio do monitor](https://shopee.com.br/Monitor-LED-21.5-Tronos-TRS22WR-75-Full-HD-75Hz-5ms-HDMI-VGA-Preto-i.500550748.58262234424) — R$ 276,51.
+| [Tronos TRS22WR-75](https://shopee.com.br/Monitor-LED-21.5-Tronos-TRS22WR-75-Full-HD-75Hz-5ms-HDMI-VGA-Preto-i.500550748.58262234424) | 1 | R$ 276,51 |
 
 ## Custos
 

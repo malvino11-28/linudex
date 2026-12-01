@@ -78,7 +78,7 @@ Consulte [`termux/README.pt.md`](termux/README.pt.md) para mais detalhes.
 
 ## Configuração do XFCE
 
-Os arquivos dentro de `xfce/` armazenam as configurações utilizadas pelo ambiente gráfico da v0.2.0.
+Os arquivos dentro de `xfce/` armazenam as configurações do ambiente gráfico personalizado, incluindo painel, lançadores, temas e atalhos.
 
 Eles incluem configurações do desktop, painel, atalhos de teclado, gerenciador de janelas, DPI e Whisker Menu.
 

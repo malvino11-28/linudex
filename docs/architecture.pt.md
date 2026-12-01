@@ -218,7 +218,7 @@ flowchart LR
         P --> J
     end
     C["Carregador multiportas"] -->|"PD-IN do hub"| H
-    H -->|"HDMI, cabo 2 m"| M["Monitor externo do PC"]
+    H -->|"HDMI, cabo 2 m"| M["Tronos TRS22WR-75 — Full HD"]
     H -->|"USB-A"| R["Receptor USB do kit sem fio"]
 ```
 
