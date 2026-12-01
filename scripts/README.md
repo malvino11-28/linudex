@@ -4,7 +4,7 @@
 
 This directory contains helper scripts used to reproduce and operate the Linudex software stack.
 
-As of v0.2.0, the scripts cover not only the initial Debian installation but also the desktop environment, audio, essential applications, automatic boot via Android, and manual control shortcuts.
+The repository includes installation helpers, session lifecycle management, Android integration, graphics, desktop utilities, storage, authentication, logging, diagnostics and configuration backups. Publication does not imply that a complete clean installation has been validated.
 
 The scripts are separated by the environment in which they must be executed. **Do not run every script from the same shell.**
 
@@ -12,42 +12,60 @@ The scripts are separated by the environment in which they must be executed. **D
 
 ```text
 scripts/
-├── README.md
-├── README.pt.md
 ├── android/
 │   └── android12-phantom-process.ps1
 ├── termux/
 │   ├── setup-termux.sh
 │   ├── install-debian.sh
 │   ├── start-linudex.sh
+│   ├── start-linudex-session.sh
+│   ├── linudex-session-loop.sh
 │   ├── stop-linudex.sh
+│   ├── start-linux-gpu.sh
+│   ├── stop-linux-gpu.sh
+│   ├── android-monitor.sh
+│   ├── android-monitor-control.sh
+│   ├── linudex-storage.sh
+│   ├── linudex-logger.sh
+│   ├── linudex-backup.sh
+│   ├── linudex-diagnostics.sh
 │   ├── boot/
-│   │   └── 20-start-linudex
 │   └── widget/
-│       ├── Start-Linudex
-│       └── Stop-Linudex
 └── debian/
     ├── setup-debian.sh
     ├── install-desktop.sh
-    └── install-apps.sh
-
+    ├── install-apps.sh
+    ├── install-linudex-utilities.sh
+    ├── chromium-gpu
+    ├── linudex-*
+    ├── lib/
+    └── linudex-search/
 ```
 
 ## Execution map
 
-| Script                                  | Run from                    | Purpose                                                                                        | Status    |
-| --------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------- | --------- |
-| `termux/setup-termux.sh`                | Termux                      | Installs the necessary packages in Termux, including PRoot-Distro, PulseAudio and Termux:X11.  | Pending   |
-| `termux/install-debian.sh`              | Termux                      | Installs Debian 13 ARM64 through PRoot-Distro using the local name.                            | Pending   |
-| `debian/setup-debian.sh`                | Debian as root              | Updates Debian, installs basic tools, creates the `linudex` user and configures `sudo`.        | Pending   |
-| `debian/install-desktop.sh`             | Debian                      | Installs XFCE, D-Bus/X11 support and necessary components for the graphical session and audio. | Pending   |
-| `debian/install-apps.sh`                | Debian                      | Installs the essential applications used in the v0.2.0 Daily Driver environment.               | Pending   |
-| `termux/start-linudex.sh`               | Termux                      | Starts PulseAudio, Termux:X11, Debian and the XFCE session.                                    | Pending   |
-| `termux/stop-linudex.sh`                | Termux                      | Stops XFCE, Termux:X11 and PulseAudio.                                                         | Pending   |
-| `termux/boot/20-start-linudex`          | Termux:Boot                 | Waits for Android to boot up and automatically runs Linudex.                                   | Available |
-| `termux/widget/Start-Linudex`           | Termux:Widget               | Allows starting Linudex manually through an Android/DeX shortcut.                              | Available |
-| `termux/widget/Stop-Linudex`            | Termux:Widget               | Allows stopping Linudex manually through an Android/DeX shortcut.                              | Available |
-| `android/android12-phantom-process.ps1` | Windows PowerShell with ADB | Applies the workaround for the Android 12 Phantom Process Killer.                              | Pending   |
+The following scripts are published; see the relevant sections for dependencies and validation details.
+
+| Script | Run from | Purpose |
+| --- | --- | --- |
+| `termux/setup-termux.sh` | Termux | Installs host dependencies. |
+| `termux/install-debian.sh` | Termux | Installs Debian via PRoot-Distro. |
+| `debian/setup-debian.sh` | Debian (root) | Configures user and tools. |
+| `debian/install-desktop.sh` | Debian | Installs the graphical base. |
+| `debian/install-apps.sh` | Debian | Installs original base applications. |
+| `termux/start-linudex.sh` | Termux | Controls startup and prevents duplicates. |
+| `termux/linudex-session-loop.sh` | Termux | Manages session lifecycle and restart. |
+| `termux/start-linudex-session.sh` | Termux | Starts services and XFCE session. |
+| `termux/stop-linudex.sh` | Termux | Stops session and cleans up services. |
+| `termux/start-linux-gpu.sh / stop-linux-gpu.sh` | Termux | Manages VirGL. |
+| `termux/android-monitor-control.sh` | Termux | Controls Android monitoring. |
+| `termux/linudex-storage.sh` | Termux | Resolves storage paths. |
+| `termux/linudex-logger.sh` | Termux | Records events and rotates logs. |
+| `termux/linudex-backup.sh` | Termux | Creates encrypted configuration backups. |
+| `termux/linudex-diagnostics.sh` | Termux | Reports on-demand diagnostics. |
+| `termux/boot/20-start-linudex` | Termux:Boot | Triggers automatic startup. |
+| `termux/widget/Start-Linudex.sh / Stop-Linudex.sh` | Termux:Widget | Manual control. |
+| `android/android12-phantom-process.ps1` | PowerShell / ADB | Applies Android 12 workaround. |
 
 ## Recommended installation order
 

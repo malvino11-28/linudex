@@ -4,7 +4,7 @@
 
 This directory contains optional configuration files for the Linudex environment.
 
-None of the files in this directory are required for the core Linudex stack to work.
+The minimal Debian/XFCE stack can run without these custom files, but selected configurations are required to reproduce the integrated LinuDex experience.
 
 The base system only requires:
 
@@ -24,22 +24,23 @@ The files stored here are intended to make the environment easier to reproduce, 
 ```text
 configs/
 ├── debian/
-│   └── .bashrc
-│
+│   ├── .bashrc
+│   ├── autostart/
+│   └── thumbnailers/
 ├── termux/
 │   ├── .bashrc
 │   ├── termux.properties
 │   ├── termux-x11-preferences.txt
+│   ├── sdcard.path.example
 │   ├── README.md
 │   └── README.pt.md
-│
 └── xfce/
-    ├── xfconf/
-    │   ├── xfce4-desktop.xml
-    │   ├── xfce4-keyboard-shortcuts.xml
-    │   ├── xfce4-panel.xml
-    │   ├── xfwm4.xml
-    └── └── xsettings.xml
+    ├── assets/
+    ├── gtk-3.0/
+    ├── launchers/
+    ├── panel/
+    ├── webapps/
+    └── xfconf/
 ```
 
 ## Debian configuration
@@ -77,7 +78,7 @@ See [`termux/README.md`](termux/README.md) for details.
 
 ## XFCE configuration
 
-Files under `xfce/` store the configuration used by the v0.2.0 graphical environment.
+Files under `xfce/` store the customized graphical environment, including panel, launchers, themes and shortcuts.
 
 They include desktop, panel, keyboard shortcut, window manager, DPI and Whisker Menu settings.
 

@@ -4,7 +4,7 @@
 
 Este diretório contém arquivos de configuração opcionais para o ambiente Linudex.
 
-Nenhum dos arquivos desta pasta é necessário para o funcionamento da pilha principal do Linudex.
+A pilha mínima Debian/XFCE pode funcionar sem estes arquivos personalizados, mas determinadas configurações são necessárias para reproduzir a experiência integrada do LinuDex.
 
 O sistema base necessita apenas de:
 
@@ -24,22 +24,23 @@ Os arquivos armazenados aqui existem para facilitar a reprodução, personaliza�
 ```text
 configs/
 ├── debian/
-│   └── .bashrc
-│
+│   ├── .bashrc
+│   ├── autostart/
+│   └── thumbnailers/
 ├── termux/
 │   ├── .bashrc
 │   ├── termux.properties
 │   ├── termux-x11-preferences.txt
+│   ├── sdcard.path.example
 │   ├── README.md
 │   └── README.pt.md
-│
 └── xfce/
-    ├── xfconf/
-    │   ├── xfce4-desktop.xml
-    │   ├── xfce4-keyboard-shortcuts.xml
-    │   ├── xfce4-panel.xml
-    │   ├── xfwm4.xml
-    └── └── xsettings.xml
+    ├── assets/
+    ├── gtk-3.0/
+    ├── launchers/
+    ├── panel/
+    ├── webapps/
+    └── xfconf/
 ```
 
 ## Configuração do Debian
