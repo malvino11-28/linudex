@@ -29,6 +29,10 @@ Monitor externo / teclado / mouse
 Termux:Boot e Termux:Widget fornecem controle automático e manual dessa pilha, mas não substituem nenhuma das camadas de execução mostradas acima.
 
 ## Responsabilidade de cada camada
+### Serviços e integração atuais
+
+O ciclo de vida da sessão é controlado no Termux por scripts de inicialização, loop de sessão, bloqueio contra duplicidade e encerramento centralizado. O servidor VirGL + ANGLE é gerenciado junto à sessão, mas a aceleração continua opcional por aplicativo. O armazenamento interno e microSD são disponibilizados ao Debian; aplicativos Android são acionados via TermuxAm. O XFCE integra QuickMenu, autenticação independente e indicadores Android. Logs estruturados, backups criptografados de configurações e diagnóstico sob demanda complementam o ambiente. Consulte as seções técnicas abaixo para detalhes.
+
 
 ### Android / One UI
 
@@ -60,7 +64,7 @@ Fornece o servidor X11 que conecta os aplicativos gráficos Linux ao Android.
 
 ### XFCE
 
-Fornece o desktop gráfico leve utilizado pelo ambiente Daily Driver da v0.2.0.
+Fornece o desktop gráfico personalizado, lançadores, barra de tarefas, QuickMenu e integração da tela de bloqueio.
 
 ### Termux:Boot e Termux:Widget
 
@@ -112,7 +116,7 @@ O Galaxy S10+ já possui drivers Android maduros para a plataforma Exynos, saíd
 - O Debian não controla o kernel; ele compartilha o kernel do Android.
 - PRoot não é uma VM e não fornece virtualização de hardware.
 - Algumas métricas de `/proc` são restringidas pelo SELinux do Android; por isso a CPU é medida via ADB, e não pelo `htop` dentro do Debian.
-- `systemd` tradicional, gerenciamento de módulos do kernel e workloads como Docker padrão estão fora do escopo atual da v0.2.0.
+- `systemd` tradicional, gerenciamento de módulos do kernel e workloads como Docker padrão estão fora do escopo atual do projeto.
 - Políticas de gerenciamento de processos do Android podem encerrar a árvore de processos do PRoot caso o Phantom Process Killer não seja mitigado.
 - O workaround atual do projeto para o Phantom Process Killer ainda é temporário entre reinicializações do aparelho.
 
@@ -218,7 +222,7 @@ flowchart LR
     H -->|"USB-A"| R["Receptor USB do kit sem fio"]
 ```
 
-A porta PD-IN do hub recebe alimentação do carregador. O HDMI já foi testado com um monitor do PC, sem que seja necessário adquirir um monitor exclusivo para fechar a v0.4.0. As demais portas do hub, como Ethernet, SD, TF/microSD e USB-C de dados, permanecem acessíveis, mas não devem ser confundidas com conexões em uso no diagrama.
+A porta PD-IN do hub recebe alimentação do carregador. O HDMI foi inicialmente testado com um monitor do PC; a montagem atual utiliza um Tronos TRS22WR-75 Full HD dedicado. As demais portas do hub, como Ethernet, SD, TF/microSD e USB-C de dados, permanecem acessíveis, mas não devem ser confundidas com conexões em uso no diagrama.
 
 ![Linudex montado](../images/build/mounted-linudex.png)
 

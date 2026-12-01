@@ -28,6 +28,10 @@ External display / keyboard / mouse
 
 Termux:Boot and Termux:Widget provide automatic and manual control of this stack but do not replace any of the runtime layers shown above.
 
+### Current services and integration
+
+Termux controls the session lifecycle through startup scripts, a session loop, duplicate-session locking and centralized shutdown. The VirGL + ANGLE server is managed with the session, but acceleration remains opt-in per application. Shared internal storage and microSD are exposed to Debian; Android apps are launched via TermuxAm. XFCE integrates QuickMenu, independent authentication and Android status indicators. Structured logs, encrypted configuration backups and on-demand diagnostics complement the environment. See the technical sections below for details.
+
 ## Layer responsibilities
 
 ### Android / One UI
@@ -60,7 +64,7 @@ Provides the X11 display server that bridges Linux graphical applications to And
 
 ### XFCE
 
-Provides the lightweight graphical desktop used by the v0.2.0 daily-driver environment.
+Provides the customized graphical desktop, application launchers, taskbar, QuickMenu and lock screen integration.
 
 ### Termux:Boot and Termux:Widget
 
@@ -112,7 +116,7 @@ The Galaxy S10+ already has mature Android drivers for its Exynos platform, USB-
 - Debian does not own the kernel; it shares Android's kernel.
 - PRoot is not a VM and does not provide hardware virtualization.
 - Some `/proc` metrics are restricted by Android SELinux, which is why CPU data is collected through ADB rather than `htop` inside Debian.
-- Traditional `systemd`, kernel module management and container workloads such as standard Docker are outside the current v0.2.0 scope.
+- Traditional `systemd`, kernel module management and container workloads such as standard Docker are outside the current project scope.
 - Android process-management policies can terminate the PRoot process tree unless the Phantom Process Killer behavior is mitigated.
 - The current Phantom Process Killer workaround used by the project is still temporary across device reboots.
 
@@ -214,11 +218,11 @@ flowchart LR
         P --> J
     end
     C["Multiport charger"] -->|"Hub PD input"| H
-    H -->|"HDMI, 2 m cable"| M["Existing PC monitor"]
+    H -->|"HDMI, 2 m cable"| M["Tronos TRS22WR-75 — Full HD"]
     H -->|"USB-A"| R["Wireless kit USB receiver"]
 ```
 
-The hub receives power through its PD input. HDMI operation was confirmed with an existing PC monitor; a dedicated display is not required to complete the v0.4.0 physical integration. The hub's additional interfaces, including Ethernet, SD, TF/microSD and USB-C data, remain accessible but are not shown as active connections.
+The hub receives power through its PD input. HDMI operation was initially confirmed with an existing PC monitor; the current setup uses a dedicated Tronos TRS22WR-75 Full HD monitor. The hub's additional interfaces, including Ethernet, SD, TF/microSD and USB-C data, remain accessible but are not shown as active connections.
 
 ![Mounted linudex](../images/build/mounted-linudex.png)
 

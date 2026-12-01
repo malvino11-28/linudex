@@ -2,7 +2,7 @@
 
 [English](software.md)
 
-Este documento registra a pilha de software utilizada pelo marco Daily Driver do Linudex v0.2.0.
+Este documento descreve a configuração do LinuDex, incluindo a base Debian/XFCE e as integrações acrescentadas durante o desenvolvimento. O ambiente atual inclui gerenciamento de sessão, VirGL + ANGLE opcional por aplicativo, armazenamento compartilhado, integração Android/DeX, autenticação, logs, diagnóstico e backups de configurações. As seções seguintes preservam os procedimentos e registros de cada etapa; não constituem ainda um instalador completo validado da v1.0.0.
 
 ## Pilha final da v0.2.0
 

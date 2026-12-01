@@ -2,7 +2,7 @@
 
 [Português](software.pt.md)
 
-This document records the software stack used by the Linudex v0.2.0 daily-driver milestone.
+This document describes the LinuDex software setup, including the Debian/XFCE base and integrations added during development. The current environment includes session management, opt-in per-application VirGL + ANGLE, shared storage, Android/DeX integration, authentication, logs, diagnostics and configuration backups. The following sections preserve procedures and records from each milestone; they do not yet constitute a validated complete v1.0.0 installation recipe.
 
 ## Final v0.2.0 stack
 
