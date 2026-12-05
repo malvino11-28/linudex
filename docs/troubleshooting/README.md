@@ -22,6 +22,7 @@ This directory collects version-specific troubleshooting records for Linudex. Ea
 | v0.8.0 — Desktop Experience & Lifecycle Integration | [Troubleshooting v0.8.0](troubleshooting-v0.8.0.md) | Termux:Boot, PulseAudio, session lifecycle, DeX integration, power menu, Cairo, splash screen and PAM authentication |
 | v0.8.1 — Lock Screen & Authentication | [Troubleshooting v0.8.1](troubleshooting-v0.8.1.md) | Scrypt, Escape, RAM, benchmarks, wallpapers and startup recovery |
 | v0.9.0 — System Reliability & Recovery | [Troubleshooting v0.9.0](troubleshooting-v0.9.0.md) | Log destination, fallback, rotation, full backup integrity failure, encrypted configuration backups, selective recovery and diagnostics |
+| v1.0.0 — Pre-release validation | [Troubleshooting v1.0.0](troubleshooting-v1.0.0.md) | YouTube and Netflix playback, native Android launchers and DeX limitations |
 
 ## Related documentation
 

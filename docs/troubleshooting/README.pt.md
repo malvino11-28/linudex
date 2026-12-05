@@ -22,6 +22,7 @@ Este diretório reúne os registros de solução de problemas do Linudex, organi
 | v0.8.0 — Desktop Experience & Lifecycle Integration | [Problemas da v0.8.0](troubleshooting-v0.8.0.pt.md) | Termux:Boot, PulseAudio, ciclo de vida da sessão, integração DeX, menu de energia, Cairo, splash screen e autenticação PAM |
 | v0.8.1 — Lock Screen & Authentication | [Problemas da v0.8.1](troubleshooting-v0.8.1.pt.md) | Scrypt, Esc, RAM, benchmarks, wallpapers e recuperação do bloqueio |
 | v0.9.0 — System Reliability & Recovery | [Problemas da v0.9.0](troubleshooting-v0.9.0.pt.md) | Destino dos logs, fallback, rotação, falha de integridade do backup integral, backups criptografados, recuperação seletiva e diagnóstico |
+| v1.0.0 — Validação de pré-lançamento | [Problemas da v1.0.0](troubleshooting-v1.0.0.pt.md) | Reprodução do YouTube e Netflix, lançadores Android nativos e limitações do DeX |
 
 ## Documentação relacionada
 

@@ -302,3 +302,15 @@ Relatados em 29/11/2026 no mesmo Galaxy S10+:
 Leitura do diagnóstico durante o backup experimental: RAM total 7,2 GiB, 3,4 GiB usados e 3,8 GiB disponíveis; swap 1,1/3,0 GiB usado; filesystem interno 80/110 G usados e cartão 4,0/117 G usados conforme df. O último relatório de alocação mostrou inconsistência com o tamanho aparente posterior e não constitui teste de capacidade da mídia.
 
 O backup integral Debian reprovou na integridade e não integra o conjunto suportado. Não houve restauração integral, sobrescrita real de configurações, reconstrução em instalação nova ou teste de saúde de serviços. Os resultados correspondem aos scripts testados localmente, não a uma instalação nova da revisão final do repositório.
+
+## Reprodução de streaming — v1.0.0 (pré-lançamento)
+
+Galaxy S10+, DeX e monitor externo Full HD, 04–05/12/2026. Observações relatadas pelo usuário, sem comparação padronizada entre aplicativos.
+
+| Caminho | Resolução / FPS | Amostra | Quadros descartados |
+| --- | --- | --- | --- |
+| YouTube / Samsung Internet (intermediário) | 1080p30 | 5 min, tela cheia | 6, no início (~0,07% dos quadros nominais) |
+| YouTube / Samsung Internet (intermediário) | 1080p60 | 5 min, tela cheia | 41 (~0,23% dos quadros nominais) |
+| Netflix / Chromium | 540p / 23,976 | Captura do diagnóstico do player | 167 / 1.373 (~12,2%) |
+
+Os testes de aceitação de YouTube e Netflix Android nativos passaram, mas não foram fornecidos contadores exatos dos quadros nativos. As medições do Samsung Internet não devem ser atribuídas ao aplicativo nativo final do YouTube. Conteúdos e durações diferentes impedem uma comparação controlada de desempenho. Consulte [Problemas](troubleshooting/troubleshooting-v1.0.0.pt.md).
