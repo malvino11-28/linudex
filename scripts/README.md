@@ -617,3 +617,16 @@ linudex-diagnostics
 ```
 
 Run in native Termux while the desktop is stopped or from a second Termux session when it is active. `LINUDEX_SDCARD_PATH=/storage/0000-0000 linudex-diagnostics` simulates absence. STOPPED is normal for an inactive desktop; the Debian Backup line detects only `proot-distro backup`, not the configuration backup utility. AVAILABLE for the card is an accessibility check, not a write or media-integrity test. The report is read-only and is not a service-health guarantee.
+
+## Native Android streaming launchers — v1.0.0 (pre-release)
+
+The tested `debian/linudex-youtube` and `debian/linudex-netflix` helpers replace the previous Chromium streaming WebApp execution paths. Install the official Android applications first and, from the repository inside Debian, install the scripts as the desktop user:
+
+```bash
+mkdir -p ~/.local/bin
+install -m 755 scripts/debian/linudex-youtube scripts/debian/linudex-netflix ~/.local/bin/
+```
+
+Both helpers invoke TermuxAm with MAIN/LAUNCHER and flags `0x10200000` to request normal Android task launch/reuse. YouTube uses the package `com.google.android.youtube`; Netflix uses the explicit component `com.netflix.mediaclient/.ui.launch.UIWebViewActivity` because the package-only intent could not be resolved on the tested device. The component can change after an app update. These launchers neither require VirGL nor start Chromium; they do not install the Android apps. Run them individually to validate before changing XFCE entries. See [Configurations](../configs/README.md) and [Troubleshooting](../docs/troubleshooting/troubleshooting-v1.0.0.md).
+
+Android windows run above Termux:X11 in DeX, not within XFCE; Docklike cannot track them as native X11 windows. The proposed Android Window Proxy is outside v1.0.0 scope. The remaining Chromium applications and boot scripts are unchanged.
