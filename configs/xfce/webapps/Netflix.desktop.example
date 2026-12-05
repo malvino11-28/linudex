@@ -1,3 +1,4 @@
+# Historical Chromium example (pre-v1.0.0). Superseded by ../launchers/netflix.desktop.example; not recommended for streaming on the tested device.
 [Desktop Entry]
 Version=1.0
 Terminal=false
