@@ -2,13 +2,14 @@
 
 [English](troubleshooting-v1.0.0.md)
 
-Registro de pré-lançamento: a validação em uso cotidiano começou em 30/11/2026. As correções técnicas abaixo foram aprovadas no Galaxy S10+ em 04–05/12 (horário local); novos feedbacks da usuária final ainda são aguardados. Este não é um anúncio de lançamento.
+Registro de pré-lançamento: a validação em uso cotidiano começou em 30/11/2026. As correções de reprodução foram aprovadas no Galaxy S10+ em 04–05/12 (horário local); novos feedbacks da usuária final ainda são aguardados. Este não é um anúncio de lançamento.
 
 ## Índice de problemas
 
 - [Reprodução e navegação do YouTube (LDX-001)](#reprodução-e-navegação-do-youtube-ldx-001)
 - [Qualidade de reprodução e abertura da Netflix (LDX-002)](#qualidade-de-reprodução-e-abertura-da-netflix-ldx-002)
 - [Limitações das janelas Android e dos lançadores](#limitações-das-janelas-android-e-dos-lançadores)
+- [Abrir o LinuDex pelo DeX (LDX-003)](#abrir-o-linudex-pelo-dex-ldx-003)
 
 ---
 
@@ -35,3 +36,9 @@ Registro de pré-lançamento: a validação em uso cotidiano começou em 30/11/2
 Os dois aplicativos Android são exibidos sobre o Termux:X11 no DeX, não como janelas nativas do XFCE. O Docklike não apresenta o indicador de execução X11 habitual. A proposta Android Window Proxy foi explicitamente adiada para manter o foco da v1.0.0 nas correções essenciais. Se uma entrada XFCE for excluída acidentalmente, recrie-a com os modelos de lançadores e selecione um ícone local pelo editor XFCE; isso foi feito para a Netflix. Não exclua outros perfis Chromium nem altere lançadores alheios. Consulte [Scripts](../../scripts/README.pt.md) e [Configurações](../../configs/README.pt.md).
 
 **Status:** ambos os problemas tecnicamente resolvidos pela migração Android nativa; a validação cotidiana continua. Nenhuma tag ou publicação de release está implícita.
+
+## Abrir o LinuDex pelo DeX (LDX-003)
+
+Ao reativar a tela, a usuária encontrava o Termux:X11 minimizado. O [atalho Abrir LinuDex](../../scripts/README.pt.md#abrir-linudex-ldx-003) traz a janela de volta quando o controlador mantém a sessão bloqueada via flock. Com a trava livre, executa o inicializador habitual.
+
+Validação aprovada no Galaxy S10+ com a sessão minimizada, após desligar pelo Quick Menu, com cliques repetidos sem duplicação de sessão e após reiniciar o aparelho. A parada isolada após ociosidade continua em observação.

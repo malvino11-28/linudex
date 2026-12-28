@@ -2,13 +2,14 @@
 
 [Português](troubleshooting-v1.0.0.pt.md)
 
-Pre-release record: daily-use validation began on 30 November 2026. Technical fixes below were accepted on the Galaxy S10+ on 4–5 December (local time); further end-user feedback is pending. This is not a release announcement.
+Pre-release record: daily-use validation began on 30 November 2026. Streaming fixes were accepted on the Galaxy S10+ on 4–5 December (local time); further end-user feedback is pending. This is not a release announcement.
 
 ## Issue index
 
 - [YouTube playback and navigation (LDX-001)](#youtube-playback-and-navigation-ldx-001)
 - [Netflix playback quality and launch (LDX-002)](#netflix-playback-quality-and-launch-ldx-002)
 - [Android window and launcher limitations](#android-window-and-launcher-limitations)
+- [Open LinuDex from DeX (LDX-003)](#open-linudex-from-dex-ldx-003)
 
 ---
 
@@ -35,3 +36,9 @@ Pre-release record: daily-use validation began on 30 November 2026. Technical fi
 The two Android applications open over Termux:X11 in DeX, not as native XFCE windows. Docklike does not show their normal X11 running indicator. The proposed Android Window Proxy was explicitly deferred to keep v1.0.0 focused on essential fixes. If an XFCE entry is accidentally deleted, recreate it using the launcher examples and select a local icon in the XFCE launcher editor; this was done for Netflix. Do not delete other Chromium profiles or modify unrelated launchers. See [Scripts](../../scripts/README.md) and [Configurations](../../configs/README.md).
 
 **Status:** both issues technically resolved through native Android migration; daily-use validation continues. No release tag or publication implied.
+
+## Open LinuDex from DeX (LDX-003)
+
+After waking the display, the user found Termux:X11 minimized. The [Abrir LinuDex shortcut](../../scripts/README.md#abrir-linudex-ldx-003) brings the window back when the controller holds the session lock. With the lock available, it runs the usual startup script.
+
+Galaxy S10+ tests passed after minimizing, after shutting down through Quick Menu, after repeated clicks without duplicate sessions and after rebooting the device. The isolated stop after inactivity remains under observation.
