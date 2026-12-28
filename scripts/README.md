@@ -630,3 +630,16 @@ install -m 755 scripts/debian/linudex-youtube scripts/debian/linudex-netflix ~/.
 Both helpers invoke TermuxAm with MAIN/LAUNCHER and flags `0x10200000` to request normal Android task launch/reuse. YouTube uses the package `com.google.android.youtube`; Netflix uses the explicit component `com.netflix.mediaclient/.ui.launch.UIWebViewActivity` because the package-only intent could not be resolved on the tested device. The component can change after an app update. These launchers neither require VirGL nor start Chromium; they do not install the Android apps. Run them individually to validate before changing XFCE entries. See [Configurations](../configs/README.md) and [Troubleshooting](../docs/troubleshooting/troubleshooting-v1.0.0.md).
 
 Android windows run above Termux:X11 in DeX, not within XFCE; Docklike cannot track them as native X11 windows. The proposed Android Window Proxy is outside v1.0.0 scope. The remaining Chromium applications and boot scripts are unchanged.
+
+## Abrir LinuDex (LDX-003)
+
+In native Termux, from the repository root, with Termux:Widget and the session controller already installed, run
+
+```bash
+mkdir -p "$HOME/.shortcuts/tasks" "$HOME/.termux/widget/dynamic_shortcuts"
+chmod 700 "$HOME/.shortcuts" "$HOME/.shortcuts/tasks"
+install -m 700 "scripts/termux/widget/Abrir LinuDex" "$HOME/.shortcuts/tasks/Abrir LinuDex"
+ln -s "$HOME/.shortcuts/tasks/Abrir LinuDex" "$HOME/.termux/widget/dynamic_shortcuts/Abrir LinuDex"
+```
+
+Create the link only on first install. In Termux:Widget, select **Dynamic Shortcuts → CREATE SHORTCUTS**. In DeX, right-click Termux:Widget, then hold the left mouse button on **Abrir LinuDex** and drag it to the desktop.
