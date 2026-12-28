@@ -10,6 +10,7 @@ Pre-release record: daily-use validation began on 30 November 2026. Streaming fi
 - [Netflix playback quality and launch (LDX-002)](#netflix-playback-quality-and-launch-ldx-002)
 - [Android window and launcher limitations](#android-window-and-launcher-limitations)
 - [Open LinuDex from DeX (LDX-003)](#open-linudex-from-dex-ldx-003)
+- [Cinderbox black screen (LDX-004)](#cinderbox-black-screen-ldx-004)
 
 ---
 
@@ -42,3 +43,15 @@ The two Android applications open over Termux:X11 in DeX, not as native XFCE win
 After waking the display, the user found Termux:X11 minimized. The [Abrir LinuDex shortcut](../../scripts/README.md#abrir-linudex-ldx-003) brings the window back when the controller holds the session lock. With the lock available, it runs the usual startup script.
 
 Galaxy S10+ tests passed after minimizing, after shutting down through Quick Menu, after repeated clicks without duplicate sessions and after rebooting the device. The isolated stop after inactivity remains under observation.
+
+## Cinderbox black screen (LDX-004)
+
+**Mitigated on the Galaxy S10+.** The first relaunch with `linudex-cinderbox` and `0x10008000` succeeded after closing the DeX window with X. Exiting through the Stardew Valley menu can leave Cinderbox open and cause a black screen on the next launch.
+
+1. Save before exiting. Resume a minimized game through Recents.
+2. If the screen goes black, dismiss only Cinderbox from DeX Recents and reopen Stardew Valley.
+3. If necessary, use **Force stop** in Android's app info for Cinderbox and reopen the game.
+
+**Close all** also worked after selecting **Keep open** for Termux:X11 in Recents. DeX allowed one protected app. Debian and its windows stayed active during the test, with the regular Termux window already closed. Save work in other apps and check protection before using this option. Persistence across reboots remains unverified.
+
+Quick Menu automation is deferred until after v1.0.0.

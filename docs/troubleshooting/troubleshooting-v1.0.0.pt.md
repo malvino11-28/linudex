@@ -10,6 +10,7 @@ Registro de pré-lançamento: a validação em uso cotidiano começou em 30/11/2
 - [Qualidade de reprodução e abertura da Netflix (LDX-002)](#qualidade-de-reprodução-e-abertura-da-netflix-ldx-002)
 - [Limitações das janelas Android e dos lançadores](#limitações-das-janelas-android-e-dos-lançadores)
 - [Abrir o LinuDex pelo DeX (LDX-003)](#abrir-o-linudex-pelo-dex-ldx-003)
+- [Tela preta no Cinderbox (LDX-004)](#tela-preta-no-cinderbox-ldx-004)
 
 ---
 
@@ -42,3 +43,15 @@ Os dois aplicativos Android são exibidos sobre o Termux:X11 no DeX, não como j
 Ao reativar a tela, a usuária encontrava o Termux:X11 minimizado. O [atalho Abrir LinuDex](../../scripts/README.pt.md#abrir-linudex-ldx-003) traz a janela de volta quando o controlador mantém a sessão bloqueada via flock. Com a trava livre, executa o inicializador habitual.
 
 Validação aprovada no Galaxy S10+ com a sessão minimizada, após desligar pelo Quick Menu, com cliques repetidos sem duplicação de sessão e após reiniciar o aparelho. A parada isolada após ociosidade continua em observação.
+
+## Tela preta no Cinderbox (LDX-004)
+
+**Mitigado no Galaxy S10+.** O lançador `linudex-cinderbox` com `0x10008000` permitiu reabrir o jogo após fechar a janela pelo X do DeX no primeiro teste. Ao sair pelo menu do Stardew Valley, o Cinderbox pode continuar aberto e exibir uma tela preta na próxima inicialização.
+
+1. Salve a partida antes de sair. Para retomar uma partida minimizada, use os Recentes.
+2. Se a tela ficar preta, remova apenas o Cinderbox dos Recentes do DeX e abra o Stardew Valley novamente.
+3. Se necessário, use **Forçar parada** nas informações do Cinderbox no Android e reabra o jogo.
+
+**Fechar tudo** também funcionou depois de selecionar **Manter aberto** para o Termux:X11 nos Recentes. O DeX permitiu proteger um único aplicativo. O Debian e suas janelas permaneceram ativos no teste, com o Termux convencional já fechado. Salve o trabalho nos demais aplicativos e confira a proteção antes de usar essa opção. A persistência após reiniciar o aparelho ainda não foi verificada.
+
+A automação pelo Quick Menu ficou para depois da v1.0.0.
