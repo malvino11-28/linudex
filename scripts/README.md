@@ -447,7 +447,7 @@ The following scripts were **created and tested locally on the Debian guest** un
 
 | Local script | Validated Android action | Behavior |
 | --- | --- | --- |
-| Existing Cinderbox launcher | Existing **Stardew Valley** entry | Retained without modification; exact script/Activity not exported here |
+| Existing Cinderbox launcher | **Stardew Valley** entry | Preserved in v0.6.1. See [LDX-004](#cinderbox-ldx-004) for the update. |
 | `linudex-goose` | `com.dalmac.untitledgooseport/.UnityPlayerActivity` | Opens Untitled Goose Game directly |
 | `linudex-botw` | `com.botwrecomp.android/com.botwrecompandroid.BOTWRecompAndroidActivity` | Opens BOTWRecompAndroid directly |
 | `linudex-lovers` | `com.winlator/.MainActivity` | Opens Winlator's previously selected **Shortcuts** section; select Lovers inside Winlator |
@@ -643,3 +643,13 @@ ln -s "$HOME/.shortcuts/tasks/Abrir LinuDex" "$HOME/.termux/widget/dynamic_short
 ```
 
 Create the link only on first install. In Termux:Widget, select **Dynamic Shortcuts → CREATE SHORTCUTS**. In DeX, right-click Termux:Widget, then hold the left mouse button on **Abrir LinuDex** and drag it to the desktop.
+
+## Cinderbox (LDX-004)
+
+Run from the repository root in Debian. Keep the existing Stardew Valley shortcut and icon.
+
+```bash
+install -Dm755 scripts/debian/linudex-cinderbox "$HOME/.local/bin/linudex-cinderbox"
+```
+
+The launcher uses `0x10008000` (NEW_TASK + CLEAR_TASK). Resume a minimized game through DeX Recents. Clicking the launcher may end the activity and discard unsaved progress. A black screen can still occur after exiting through the game menu.

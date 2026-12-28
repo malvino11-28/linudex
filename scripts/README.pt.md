@@ -422,7 +422,7 @@ Os scripts abaixo foram **criados e testados localmente no Debian** em `~/.local
 
 | Script local | Ação Android validada | Comportamento |
 | --- | --- | --- |
-| Lançador Cinderbox existente | Entrada **Stardew Valley** existente | Preservado, sem alteração; Activity/script exato não exportado aqui |
+| Lançador Cinderbox existente | Entrada **Stardew Valley** | Preservado na v0.6.1. Veja [LDX-004](#cinderbox-ldx-004) para a atualização. |
 | `linudex-goose` | `com.dalmac.untitledgooseport/.UnityPlayerActivity` | Abre Untitled Goose Game diretamente |
 | `linudex-botw` | `com.botwrecomp.android/com.botwrecompandroid.BOTWRecompAndroidActivity` | Abre BOTWRecompAndroid diretamente |
 | `linudex-lovers` | `com.winlator/.MainActivity` | Abre a seção **Atalhos** previamente selecionada no Winlator; selecionar Lovers dentro do aplicativo |
@@ -618,3 +618,13 @@ ln -s "$HOME/.shortcuts/tasks/Abrir LinuDex" "$HOME/.termux/widget/dynamic_short
 ```
 
 Crie o link apenas na primeira instalação. No Termux:Widget, selecione **Dynamic Shortcuts → CREATE SHORTCUTS**. No DeX, clique com o botão direito no ícone do Termux:Widget. Segure **Abrir LinuDex** com o botão esquerdo e arraste para a área de trabalho.
+
+## Cinderbox (LDX-004)
+
+No Debian, execute na raiz do repositório. Mantenha o atalho e o ícone existentes do Stardew Valley.
+
+```bash
+install -Dm755 scripts/debian/linudex-cinderbox "$HOME/.local/bin/linudex-cinderbox"
+```
+
+O lançador usa `0x10008000` (NEW_TASK + CLEAR_TASK). Para retomar uma partida minimizada, use os Recentes do DeX. Clicar no lançador pode encerrar a atividade e perder progresso não salvo. A tela preta ainda pode ocorrer após sair pelo menu do jogo.
