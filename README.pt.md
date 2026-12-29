@@ -94,6 +94,12 @@ O comando sob demanda `linudex-diagnostics` informa presença de serviços, aces
 > [!IMPORTANT]
 > Este projeto é desenvolvido com o auxílio de inteligência artificial (ChatGPT e Codex, da OpenAI), sob direção, testes e revisão humana.
 
+## v1.0.0 — Uso cotidiano no Samsung DeX
+
+O atalho **Abrir LinuDex** inicia o ambiente ou recupera a sessão minimizada pelo DeX. O Quick Menu ganhou opções em português. Os atalhos do YouTube e da Netflix abrem os aplicativos Android para evitar os problemas de reprodução observados no Chromium.
+
+No Galaxy S10+, o Cinderbox ainda pode exibir uma tela preta após sair pelo menu do Stardew Valley. Na Netflix, as setas do teclado permitem navegar pelos carrosséis. A navegação horizontal apenas com o mouse continua pendente. Consulte os [testes e as soluções de contorno](docs/troubleshooting/troubleshooting-v1.0.0.pt.md).
+
 ## Arquitetura
 
 ```text
@@ -115,7 +121,7 @@ Os caminhos de compatibilidade x86-64 utilizam Box64 e uma ponte gráfica opcion
 
 ## Estado atual
 
-O LinuDex está em fase de validação em uso cotidiano para o lançamento da v1.0.0. A prioridade é corrigir problemas de estabilidade, desempenho e usabilidade, além de revisar a documentação.
+O uso diário foi validado no Galaxy S10+ com Android 12 e One UI 4.1. A instalação completa do zero ainda não foi validada.
 
 O ambiente atual reúne Debian 13 ARM64 e XFCE personalizado, inicialização automática, controle do ciclo de vida da sessão, integração Android/DeX, áudio via PulseAudio, aceleração VirGL + ANGLE opcional por aplicativo, armazenamento interno compartilhado e microSD de 128 GB, tela de bloqueio, logs estruturados, diagnóstico e backups criptografados de configurações.
 
@@ -172,7 +178,8 @@ linudex/
 │       ├── troubleshooting-v0.7.0.md
 │       ├── troubleshooting-v0.8.0.md
 │       ├── troubleshooting-v0.8.1.md
-│       └── troubleshooting-v0.9.0.md
+│       ├── troubleshooting-v0.9.0.md
+│       └── troubleshooting-v1.0.0.md
 ├── images/
 │   ├── benchmarks/
 │   ├── build/

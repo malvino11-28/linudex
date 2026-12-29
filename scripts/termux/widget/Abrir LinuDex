@@ -1,0 +1,22 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+set -eu
+
+LOCK_DIR="$HOME/.linudex/run"
+LOCK_FILE="$LOCK_DIR/session.lock"
+
+mkdir -p "$LOCK_DIR"
+
+if flock -n -E 75 "$LOCK_FILE" true; then
+
+    exec bash "$HOME/start-linudex.sh"
+
+else
+    STATUS=$?
+
+    [ "$STATUS" -eq 75 ] || exit "$STATUS"
+
+    exec am start \
+        --user 0 \
+        -n com.termux.x11/.MainActivity
+fi
