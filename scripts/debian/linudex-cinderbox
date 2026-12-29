@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+# LDX-004: Clear the previous Android task when launching Cinderbox.
+exec /data/data/com.termux/files/usr/bin/am start \
+    --user 0 \
+    -f 0x10008000 \
+    -n com.game.cinderbox/com.game.cinderbox.launcher.LauncherActivity

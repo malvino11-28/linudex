@@ -94,6 +94,12 @@ The on-demand `linudex-diagnostics` command reports service presence, card acces
 > [!IMPORTANT]
 > This project is developed with the assistance of artificial intelligence (ChatGPT and Codex, by OpenAI), under human direction, testing and review.
 
+## v1.0.0 — Daily use on Samsung DeX
+
+The **Abrir LinuDex** shortcut starts the desktop or restores a minimized session in DeX. Quick Menu labels are now in Brazilian Portuguese. The YouTube and Netflix shortcuts open the Android apps to avoid the playback issues observed in Chromium.
+
+On the Galaxy S10+, Cinderbox can still show a black screen after leaving Stardew Valley through its menu. Netflix carousels support keyboard arrows. Mouse-only horizontal navigation remains unresolved. See [tests and workarounds](docs/troubleshooting/troubleshooting-v1.0.0.md).
+
 ## Architecture
 
 ```text
@@ -115,7 +121,7 @@ The x86-64 compatibility paths use Box64 and an optional graphics bridge in addi
 
 ## Current status
 
-LinuDex is undergoing daily-use validation ahead of v1.0.0. The focus is on stability, performance and usability fixes, alongside documentation review.
+Daily use was tested on a Galaxy S10+ running Android 12 and One UI 4.1. A complete installation from scratch remains unverified.
 
 The current environment combines Debian 13 ARM64 and customized XFCE, automatic startup, session lifecycle control, Android/DeX integration, PulseAudio, opt-in per-application VirGL + ANGLE acceleration, shared internal storage and a 128 GB microSD card, a lock screen, structured logs, diagnostics and encrypted configuration backups.
 
@@ -172,7 +178,8 @@ linudex/
 │       ├── troubleshooting-v0.7.0.md
 │       ├── troubleshooting-v0.8.0.md
 │       ├── troubleshooting-v0.8.1.md
-│       └── troubleshooting-v0.9.0.md
+│       ├── troubleshooting-v0.9.0.md
+│       └── troubleshooting-v1.0.0.md
 ├── images/
 │   ├── benchmarks/
 │   ├── build/

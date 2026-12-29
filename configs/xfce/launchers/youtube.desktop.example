@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=YouTube
+Exec=/home/linudex/.local/bin/linudex-youtube
+Icon=applications-multimedia
+Terminal=false
+Categories=AudioVideo;Video;
+StartupNotify=false

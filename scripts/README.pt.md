@@ -441,7 +441,7 @@ Os scripts abaixo foram **criados e testados localmente no Debian** em `~/.local
 
 | Script local | Ação Android validada | Comportamento |
 | --- | --- | --- |
-| Lançador Cinderbox existente | Entrada **Stardew Valley** existente | Preservado, sem alteração; Activity/script exato não exportado aqui |
+| Lançador Cinderbox existente | Entrada **Stardew Valley** | Preservado na v0.6.1. Veja [LDX-004](#cinderbox-ldx-004) para a atualização. |
 | `linudex-goose` | `com.dalmac.untitledgooseport/.UnityPlayerActivity` | Abre Untitled Goose Game diretamente |
 | `linudex-botw` | `com.botwrecomp.android/com.botwrecompandroid.BOTWRecompAndroidActivity` | Abre BOTWRecompAndroid diretamente |
 | `linudex-lovers` | `com.winlator/.MainActivity` | Abre a seção **Atalhos** previamente selecionada no Winlator; selecionar Lovers dentro do aplicativo |
@@ -611,3 +611,39 @@ linudex-diagnostics
 ```
 
 Execute no Termux nativo com o desktop encerrado ou em uma segunda sessão Termux com o desktop ativo. `LINUDEX_SDCARD_PATH=/storage/0000-0000 linudex-diagnostics` simula ausência. STOPPED é normal com desktop inativo; a linha Debian Backup detecta apenas `proot-distro backup`, não o utilitário de configurações. AVAILABLE para o cartão indica acessibilidade, não teste de escrita ou integridade da mídia. O relatório é somente leitura e não garante saúde dos serviços.
+
+## Lançadores Android nativos de streaming — v1.0.0
+
+Os auxiliares testados `debian/linudex-youtube` e `debian/linudex-netflix` substituem a execução dos antigos WebApps de streaming no Chromium. Instale primeiro os aplicativos Android oficiais e, a partir do repositório dentro do Debian, instale os scripts como usuário do desktop:
+
+```bash
+mkdir -p ~/.local/bin
+install -m 755 scripts/debian/linudex-youtube scripts/debian/linudex-netflix ~/.local/bin/
+```
+
+Ambos acionam o TermuxAm com MAIN/LAUNCHER e flags `0x10200000` para solicitar a abertura/reutilização normal da tarefa Android. O YouTube utiliza o pacote `com.google.android.youtube`; a Netflix utiliza o componente explícito `com.netflix.mediaclient/.ui.launch.UIWebViewActivity`, pois o Intent somente com o pacote não foi resolvido no dispositivo testado. O componente pode mudar após uma atualização do aplicativo. Os lançadores não exigem VirGL, não iniciam o Chromium e não instalam os aplicativos Android. Teste cada um antes de alterar as entradas XFCE. Consulte [Configurações](../configs/README.pt.md) e [Problemas](../docs/troubleshooting/troubleshooting-v1.0.0.pt.md).
+
+As janelas Android são exibidas pelo DeX sobre o Termux:X11, não dentro do XFCE; o Docklike não as acompanha como janelas X11 nativas. A proposta Android Window Proxy está fora do escopo da v1.0.0. Os demais aplicativos Chromium e scripts de inicialização não foram alterados.
+
+## Abrir LinuDex (LDX-003)
+
+No Termux nativo, a partir da raiz do repositório, com o Termux:Widget e o controlador de sessão já instalados, execute
+
+```bash
+mkdir -p "$HOME/.shortcuts/tasks" "$HOME/.termux/widget/dynamic_shortcuts"
+chmod 700 "$HOME/.shortcuts" "$HOME/.shortcuts/tasks"
+install -m 700 "scripts/termux/widget/Abrir LinuDex" "$HOME/.shortcuts/tasks/Abrir LinuDex"
+ln -s "$HOME/.shortcuts/tasks/Abrir LinuDex" "$HOME/.termux/widget/dynamic_shortcuts/Abrir LinuDex"
+```
+
+Crie o link apenas na primeira instalação. No Termux:Widget, selecione **Dynamic Shortcuts → CREATE SHORTCUTS**. No DeX, clique com o botão direito no ícone do Termux:Widget. Segure **Abrir LinuDex** com o botão esquerdo e arraste para a área de trabalho.
+
+## Cinderbox (LDX-004)
+
+No Debian, execute na raiz do repositório. Mantenha o atalho e o ícone existentes do Stardew Valley.
+
+```bash
+install -Dm755 scripts/debian/linudex-cinderbox "$HOME/.local/bin/linudex-cinderbox"
+```
+
+O lançador usa `0x10008000` (NEW_TASK + CLEAR_TASK). Para retomar uma partida minimizada, use os Recentes do DeX. Clicar no lançador pode encerrar a atividade e perder progresso não salvo. A tela preta ainda pode ocorrer após sair pelo menu do jogo.

@@ -39,8 +39,8 @@ def apply_menu_theme():
 ANDROID_SETTINGS = str(Path.home() / ".local/bin/linudex-android-settings")
 ITEMS = (
     ("Bluetooth", "bluetooth-symbolic", [ANDROID_SETTINGS, "bluetooth"]),
-    ("Photo Gallery", "image-x-generic", ["gthumb"]),
-    ("Settings", "preferences-system", ["xfce4-settings-manager"]),
+    ("Galeria de fotos", "image-x-generic", ["gthumb"]),
+    ("Configurações", "preferences-system", ["xfce4-settings-manager"]),
 )
 
 
@@ -72,7 +72,7 @@ def build_menu():
         item.connect("activate", lambda _item, cmd=command: launch(cmd))
         if not (Path(command[0]).is_file() if command[0].startswith("/") else shutil.which(command[0])):
             item.set_sensitive(False)
-            item.set_tooltip_text("Command unavailable")
+            item.set_tooltip_text("Comando indisponível")
         menu.append(item)
     menu.connect("deactivate", lambda *_: Gtk.main_quit())
     menu.show_all()
